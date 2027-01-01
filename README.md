@@ -16,7 +16,7 @@ Funguje aj offline a aj na mobile, takže sa dá obsluhovať priamo pri stole.
 
 ## Jazyk
 
-Appka je celá po **slovensky aj anglicky**. Prepína sa pripnutým tlačidlom **SK / EN** v pravom dolnom rohu; voľba sa pamätá aj po zavretí okna a platí všade — vrátane informačnej tabule, vyhlásenia výsledkov a exportov (TXT, CSV aj názvy stiahnutých súborov).
+Appka je celá po **slovensky aj anglicky**. Prepína sa tlačidlom **SK / EN** v hlavičke; voľba sa pamätá aj po zavretí okna a platí všade — vrátane informačnej tabule, vyhlásenia výsledkov a exportov (TXT, CSV aj názvy stiahnutých súborov).
 
 Preklad je vedený významovo, nie doslovne. Napríklad *rozlosovať* je v angličtine *draw* rovnako ako *remíza*, preto sa remíza prekladá ako **tie** — aby sa tie dva pojmy v appke nikdy nepomiešali. Slovenčina používa tri tvary množného čísla (1 tím / 3 tímy / 5 tímov), angličtina dva; každý jazyk má vlastné tvary.
 
@@ -40,11 +40,17 @@ Počet tímov je ľubovoľný. Ak nevyjde na mocninu dvojky, najlepšie nasaden�
 | **Skupiny + pavúk** | 2–4 skupiny každý s každým, potom postupujú všetci do pavúka. | 8–16 tímov |
 | **Rovno pavúk** | Bez skupín, hneď vyraďovačka. Jedna prehra a koniec. | keď je málo času |
 | **Dvojitá eliminácia** | Dva pavúky — kto prehrá hore, padá do spodného a hrá ďalej. Vo finále sa stretnú víťazi oboch a tam už prehra znamená koniec. | 6–12 tímov |
-| **Švajčiarsky systém** | Pevný počet kôl, nikto nevypadáva, súper podľa bilancie. Bez opakovaných zápasov. | 12+ tímov |
+| **Švajčiarsky systém** | Pevný počet kôl, nikto nevypadáva, súper podľa bilancie. Bez opakovaných zápasov; pri nepárnom počte má v každom kole jeden tím voľno (počíta sa ako výhra). | 12+ tímov |
 
 Formát sa dá meniť, kým nerozlosuješ. Potom sa zamkne, aby sa nerozbil rozohraný turnaj.
 
 > **Pozn. k dvojitej eliminácii:** vo veľkom finále sa nehrá odveta. Aj tím, ktorý prešiel horným pavúkom bez prehry, teda vypadne prvou prehrou vo finále. Je to vedomé zjednodušenie — turnaj sa tým nenaťahuje.
+
+V spodnom pavúku sa tímy, ktoré vypadli hore, nasadzujú krížom, aby nenarazili hneď na súpera, s ktorým práve hrali. V neskorších kolách sa odveta už vylúčiť nedá.
+
+Pri **skupinách** sa do pavúka nasadzuje podľa umiestnenia v skupine. Tímy z rovnakej priečky sú rovnocenné, takže sa rozmiestnia tak, aby sa tímy z jednej skupiny stretli čo najneskôr.
+
+Vo **švajčiarskom systéme** sa ďalšie kolo vylosuje samo po zapísaní posledného výsledku. Ak potom výsledok opravíš a v novom kole sa ešte nič neodohralo, appka ponúkne nové vylosovanie.
 
 ## Súpiska
 
@@ -52,7 +58,7 @@ Tímy pridávaš a premenúvaš, kým nerozlosuješ. Po rozlosovaní sa súpiska
 
 ## Stoly
 
-Počet stolov (1–8) je nezávislý od počtu skupín. Zápasy, ktoré sa dajú hrať naraz, appka rozhodí na voľné stoly, takže žiaden stôl nestojí, kým iný má rad.
+Počet stolov (1–8) je nezávislý od počtu skupín. Zápasy, ktoré sa dajú hrať naraz, appka rozhodí na voľné stoly, takže žiaden stôl nestojí, kým iný má rad. Stôl dostane zápas až vtedy, keď sa uvoľní, a nechá si ho, kým nezapíšeš výsledok. V rozpise, v pavúku aj na tabuli je preto vždy to isté číslo.
 
 ## Odhad trvania
 
@@ -65,6 +71,8 @@ Appka dopočíta počet zápasov, kôl a hlavne **koľko zápasov musí jeden st
 Klikneš na ktorýkoľvek zápas a otvorí sa panel. Pre každý tím zadáš **trafené poháre** — víťaz sa z nich určí automaticky. Podľa nastavení k tomu pribudnú vyfuknutia, strelci a Blowjob King.
 
 **Remíza** je povolená v skupinách a švajčiarskych kolách (1 bod pre oboch). V pavúku nie — tam musí byť jasné, kto postupuje.
+
+Výsledok sa dá kedykoľvek opraviť. Ak by oprava zmazala už zapísané výsledky ďalších kôl, appka sa najprv opýta. Ak zmeníš výsledok v skupine po vygenerovaní pavúka, upozorní ťa, že nasadenie už nesedí.
 
 ## Hráči a individuálne štatistiky
 
@@ -82,7 +90,7 @@ Hráči nemôžu mať dokopy viac pohárov ani vyfuknutí, než tím v danom zá
 
 ## Tabuľky a poradie
 
-Body sa prideľujú **3 za výhru, 1 za remízu, 0 za prehru**. Pri rovnosti rozhoduje v poradí: rozdiel pohárov → vzájomný zápas → počet trafených pohárov.
+Body sa prideľujú **3 za výhru, 1 za remízu, 0 za prehru**. Pri rovnosti rozhoduje v poradí: rozdiel pohárov → vzájomný zápas → počet trafených pohárov. Pri troch a viac rovnakých tímoch sa počíta minitabuľka z ich vzájomných zápasov; ak všetky medzi sebou nehrali, rozhodnú rovno poháre.
 
 **Finálna tabuľka** sa pri formátoch s pavúkom radí podľa toho, ako ďaleko sa tím dostal — nie podľa bodov. Semifinalistov oddelí zápas o 3. miesto; pri dvojitej eliminácii rozhoduje, ako hlboko tím prežil v spodnom pavúku. Pri formátoch bez pavúka je finálne poradie priamo tabuľka.
 
@@ -96,23 +104,23 @@ Vybrať sa dá, čo tam má byť:
 |-------|-------|
 | **Práve sa hrá** | Aktuálny zápas na každom stole. |
 | **Nasledujúce zápasy** | Kto ide na rad, aby sa tímy stihli pripraviť. |
-| **Priebežná tabuľka** | Poradie v skupinách alebo celková tabuľka. |
-| **Pavúk** | Posledné kolo vyraďovačky. |
+| **Priebežná tabuľka** | Poradie v skupinách, inak celková tabuľka zo všetkých zápasov. |
+| **Pavúk** | Aktuálne kolo vyraďovačky, pri dvojitej eliminácii z oboch pavúkov. |
 | **Najlepší strelci** | Top 3. Len ak ich zapisuješ. |
 | **Blowjob King** | Top 3 vo vyfuknutiach. Len ak ich zapisuješ. |
-| **Časomiera** | Aktuálny čas, ako dlho turnaj beží a či meškáte oproti odhadu. |
+| **Časomiera** | Aktuálny čas, ako dlho turnaj beží a či meškáte oproti odhadu. Zastaví sa s posledným výsledkom. |
 
-Na karte *Tabuľa* je aj náhľad, takže vidíš, čo sa na druhej obrazovke objaví, ešte než ju otvoríš.
+Na karte *Tabuľa* je aj náhľad, takže vidíš, čo sa na druhej obrazovke objaví, ešte než ju otvoríš. Panely sa samy zmenšia tak, aby sa na obrazovku zmestili všetky tímy.
 
 ### Ako sa aktualizuje
 
-Zápis výsledku sa na tabuľu prenesie **okamžite** — hlavné okno jej stav odovzdá priamo. Nezávisle od toho sa tabuľa v nastavenom intervale (predvolene 15 s) sama načíta z úložiska, čo je poistka pre prípad, že by priame spojenie vypadlo. Manuálne obnovovať teda netreba.
+Zápis výsledku sa na tabuľu prenesie **okamžite** — hlavné okno jej stav odovzdá priamo. Nezávisle od toho sa tabuľa v nastavenom intervale (predvolene 15 s) sama načíta z úložiska, čo je poistka pre prípad, že by priame spojenie vypadlo. Manuálne obnovovať teda netreba. Tabuľa prežije aj obnovenie hlavného okna (F5) a sama sa k nemu znova prihlási.
 
 Tabuľa iba číta — nikdy nič nezapisuje, takže ju nemôžeš omylom rozbiť.
 
 ## Vyhlásenie výsledkov
 
-Keď je turnaj dohraný, na karte *Výsledky* pribudne tlačidlo **Spustiť vyhlásenie výsledkov**. Otvorí celoobrazovkovú vyhlasovaciu obrazovku, ktorou sa prechádza šípkami:
+Keď je známy víťaz, na karte *Výsledky* pribudne tlačidlo **Spustiť vyhlásenie výsledkov**. Otvorí celoobrazovkovú vyhlasovaciu obrazovku, ktorou sa prechádza šípkami. Ak chýba výsledok zápasu o 3. miesto, appka na to najprv upozorní:
 
 - šípka **doprava**, medzerník alebo Enter — ďalej
 - šípka **doľava** — späť
@@ -134,6 +142,8 @@ O dáta prídeš len v anonymnom okne alebo pri vymazaní dát prehliadania. Na 
 | **CSV** | Zápasy, tímové štatistiky a (pri zapnutých strelcoch) aj hráči — pre Excel, oddelené bodkočiarkou. |
 | **JSON** | Plná záloha turnaja. Dá sa načítať späť tu aj na inom zariadení. |
 
+Súbor, ktorý nie je platnou zálohou, appka odmietne a rozohraný turnaj nechá tak.
+
 ## Technické poznámky
 
 - Vanilla HTML, CSS a JavaScript v jednom súbore. Žiadny framework.
@@ -141,3 +151,4 @@ O dáta prídeš len v anonymnom okne alebo pri vymazaní dát prehliadania. Na 
 - Remízy, body a finálne poradie sa **dopočítavajú** zo zapísaných pohárov — neukladajú sa zvlášť. Formát uložených dát je preto spätne kompatibilný.
 - Turnaje uložené pred pridaním formátov nemajú `config`; pri načítaní sa doplní na pôvodné správanie (skupiny + pavúk, 2 skupiny, 2 stoly), takže fungujú ďalej bez zásahu.
 - Minimalistický čiernobiely dizajn, responzívny, s podporou `prefers-reduced-motion`.
+- Logiku turnaja overujú testy bez závislostí (stačí Node.js 20+): `node --test tests/logic.test.js`.

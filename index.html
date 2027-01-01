@@ -404,6 +404,7 @@ h2.section{
   color:var(--muted);
   max-width:60ch;
 }
+.locked-note.outdated{margin-bottom:26px;color:var(--ink)}
 .team-list .players{display:flex;gap:0;flex:1.2;min-width:0}
 .team-list .player-input{
   flex:1;
@@ -470,7 +471,7 @@ table.data td{
   font-size:13px;
   white-space:nowrap;
 }
-table.data td:first-child{font-family:var(--sans);font-weight:600;white-space:normal;word-break:break-word}
+table.data td:first-child{font-family:var(--sans);font-weight:600;white-space:normal;overflow-wrap:break-word}
 table.data td+td,table.data th+th{padding-left:12px}
 table.data tr:last-child td{border-bottom:0}
 table.data td.pts{font-weight:700;color:var(--ink)}
@@ -479,6 +480,12 @@ table.data td .rank{
   font-size:11px;
   color:var(--muted);
   margin-right:9px;
+}
+@media(max-width:480px){
+  .pane{padding:18px 12px}
+  table.data td+td,table.data th+th{padding-left:8px}
+  table.data th{letter-spacing:.04em}
+  table.data td .rank{margin-right:6px}
 }
 .scroller{overflow-x:auto;-webkit-overflow-scrolling:touch}
 
@@ -858,6 +865,7 @@ table.data td .rank{
 }
 
 table.data td.rank-medal{
+  white-space:nowrap;
   font-family:var(--mono);
   font-weight:700;
 }
@@ -894,19 +902,19 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
   align-items:baseline;
   justify-content:space-between;
   gap:20px;
-  padding-bottom:clamp(10px,1.4vw,18px);
+  padding-bottom:clamp(10px,1.4cqw,18px);
   border-bottom:2px solid var(--paper);
   flex-wrap:wrap;
 }
 .bd-logo{
-  font-size:clamp(20px,2.6vw,40px);
+  font-size:clamp(20px,2.6cqw,40px);
   font-weight:800;
   letter-spacing:-.03em;
   text-transform:uppercase;
 }
 .bd-meta{
   font-family:var(--mono);
-  font-size:clamp(9px,.85vw,14px);
+  font-size:clamp(9px,.85cqw,14px);
   letter-spacing:.2em;
   text-transform:uppercase;
   opacity:.55;
@@ -914,7 +922,7 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
 }
 .bd-prog{
   font-family:var(--mono);
-  font-size:clamp(11px,1.1vw,18px);
+  font-size:clamp(11px,1.1cqw,18px);
   letter-spacing:.14em;
   text-transform:uppercase;
   opacity:.7;
@@ -923,14 +931,14 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
 .bd-champ-lbl{
   display:block;
   font-family:var(--mono);
-  font-size:clamp(9px,.8vw,12px);
+  font-size:clamp(9px,.8cqw,12px);
   letter-spacing:.26em;
   text-transform:uppercase;
   opacity:.55;
 }
 .bd-champ-name{
   display:block;
-  font-size:clamp(18px,2.2vw,34px);
+  font-size:clamp(18px,2.2cqw,34px);
   font-weight:800;
   text-transform:uppercase;
   letter-spacing:-.02em;
@@ -941,24 +949,24 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
   min-height:0;
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  grid-auto-flow:dense;
   gap:0;
   overflow:hidden;
 }
 .bd-panel{
   border-right:1px solid rgba(255,255,255,.22);
   border-bottom:1px solid rgba(255,255,255,.22);
-  padding:clamp(12px,1.4vw,22px);
+  padding:clamp(12px,1.4cqw,22px);
   min-width:0;
-  overflow:hidden;
   display:flex;
   flex-direction:column;
 }
 .bd-panel.bd-wide{grid-column:span 2}
 @container (max-width: 900px){ .bd-panel.bd-wide{grid-column:span 1} }
 .bd-h{
-  margin:0 0 clamp(8px,1vw,16px);
+  margin:0 0 clamp(8px,1cqw,16px);
   font-family:var(--mono);
-  font-size:clamp(9px,.85vw,13px);
+  font-size:clamp(9px,.85cqw,13px);
   letter-spacing:.26em;
   text-transform:uppercase;
   opacity:.55;
@@ -967,19 +975,19 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
 .bd-sub{
   margin:0 0 8px;
   font-family:var(--mono);
-  font-size:clamp(9px,.8vw,12px);
+  font-size:clamp(9px,.8cqw,12px);
   letter-spacing:.18em;
   text-transform:uppercase;
   opacity:.45;
 }
-.bd-empty{margin:0;opacity:.4;font-size:clamp(12px,1.1vw,17px)}
+.bd-empty{margin:0;opacity:.4;font-size:clamp(12px,1.1cqw,17px)}
 
-.bd-match{padding:clamp(6px,.7vw,12px) 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.bd-match{padding:clamp(6px,.7cqw,12px) 0;border-bottom:1px solid rgba(255,255,255,.14)}
 .bd-match:last-child{border-bottom:0}
 .bd-table{
   display:inline-block;
   font-family:var(--mono);
-  font-size:clamp(9px,.8vw,12px);
+  font-size:clamp(9px,.8cqw,12px);
   letter-spacing:.2em;
   text-transform:uppercase;
   border:1px solid var(--paper);
@@ -989,7 +997,7 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
 .bd-when{
   display:block;
   font-family:var(--mono);
-  font-size:clamp(8px,.72vw,11px);
+  font-size:clamp(8px,.72cqw,11px);
   letter-spacing:.16em;
   text-transform:uppercase;
   opacity:.45;
@@ -997,7 +1005,7 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
 }
 .bd-teams{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .bd-team{
-  font-size:clamp(15px,1.7vw,30px);
+  font-size:clamp(15px,1.7cqw,30px);
   font-weight:700;
   letter-spacing:-.01em;
   line-height:1.15;
@@ -1007,21 +1015,21 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
 .bd-team.win{text-decoration:underline;text-underline-offset:4px}
 .bd-vs{
   font-family:var(--mono);
-  font-size:clamp(10px,1vw,16px);
+  font-size:clamp(10px,1cqw,16px);
   opacity:.5;
   flex:0 0 auto;
 }
 
-.bd-tables{display:flex;gap:clamp(12px,2vw,32px);min-height:0;overflow:hidden;flex-wrap:wrap}
-.bd-table-block{flex:1;min-width:150px}
+.bd-live-matches{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));column-gap:clamp(12px,2cqw,32px)}
+.bd-tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:clamp(12px,2cqw,32px)}
 .bd-data{width:100%;border-collapse:collapse}
 .bd-data td{
-  padding:clamp(3px,.45vw,8px) 0;
-  font-size:clamp(12px,1.2vw,21px);
+  padding:clamp(3px,.45cqw,8px) 0;
+  font-size:clamp(12px,1.2cqw,21px);
   border-bottom:1px solid rgba(255,255,255,.12);
 }
 .bd-data td.p{font-family:var(--mono);opacity:.45;width:2.2em}
-.bd-data td.n{font-weight:600;word-break:break-word}
+.bd-data td.n{font-weight:600;overflow-wrap:break-word}
 .bd-data td.s{font-family:var(--mono);opacity:.55;text-align:right;white-space:nowrap;padding-left:10px}
 .bd-data td.b{font-family:var(--mono);font-weight:700;text-align:right;width:2.6em}
 .bd-data tr.lead td{background:rgba(255,255,255,.1)}
@@ -1031,30 +1039,30 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
   display:flex;
   align-items:baseline;
   gap:10px;
-  padding:clamp(5px,.7vw,11px) 0;
+  padding:clamp(5px,.7cqw,11px) 0;
   border-bottom:1px solid rgba(255,255,255,.14);
 }
 .bd-leaders li:last-child{border-bottom:0}
 .bd-leaders .p{font-family:var(--mono);opacity:.45;width:1.4em}
-.bd-leaders .n{font-weight:700;font-size:clamp(13px,1.3vw,23px);flex:1;word-break:break-word}
-.bd-leaders .t{font-family:var(--mono);font-size:clamp(9px,.8vw,12px);opacity:.45;text-transform:uppercase}
-.bd-leaders .v{font-family:var(--mono);font-weight:700;font-size:clamp(14px,1.4vw,24px)}
+.bd-leaders .n{font-weight:700;font-size:clamp(13px,1.3cqw,23px);flex:1;word-break:break-word}
+.bd-leaders .t{font-family:var(--mono);font-size:clamp(9px,.8cqw,12px);opacity:.45;text-transform:uppercase}
+.bd-leaders .v{font-family:var(--mono);font-weight:700;font-size:clamp(14px,1.4cqw,24px)}
 
 .bd-clock{display:flex;flex-direction:column;gap:10px}
 .bd-clock-main{
   font-family:var(--mono);
-  font-size:clamp(34px,5vw,86px);
+  font-size:clamp(34px,5cqw,86px);
   font-weight:700;
   line-height:1;
   letter-spacing:-.02em;
 }
-.bd-clock-rows{display:flex;flex-direction:column;gap:5px;font-size:clamp(11px,1vw,16px);opacity:.65}
+.bd-clock-rows{display:flex;flex-direction:column;gap:5px;font-size:clamp(11px,1cqw,16px);opacity:.65}
 .bd-clock-rows b{font-family:var(--mono);opacity:1}
 .bd-delta{
   font-family:var(--mono);
   text-transform:uppercase;
   letter-spacing:.14em;
-  font-size:clamp(9px,.85vw,13px);
+  font-size:clamp(9px,.85cqw,13px);
   border:1px solid var(--paper);
   padding:3px 8px;
   align-self:flex-start;
@@ -1065,9 +1073,9 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
   display:flex;
   justify-content:space-between;
   align-items:center;
-  padding-top:clamp(8px,1vw,14px);
+  padding-top:clamp(8px,1cqw,14px);
   font-family:var(--mono);
-  font-size:clamp(8px,.75vw,12px);
+  font-size:clamp(8px,.75cqw,12px);
   letter-spacing:.2em;
   text-transform:uppercase;
   opacity:.4;
@@ -1090,7 +1098,7 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
   opacity:.5;
   margin:0 0 16px;
 }
-.bd-idle-title{margin:0;font-size:clamp(28px,5vw,60px);font-weight:800;text-transform:uppercase;letter-spacing:-.03em}
+.bd-idle-title{margin:0;font-size:clamp(28px,5cqw,60px);font-weight:800;text-transform:uppercase;letter-spacing:-.03em}
 .bd-idle-sub{margin:16px 0 0;opacity:.5}
 
 /* preview of the board inside the operator app */
@@ -1113,6 +1121,7 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
   font-size:12px;
 }
 .bd-preview .bd-grid{overflow:hidden}
+@media(max-width:700px){.bd-preview-frame{aspect-ratio:3/4}}
 
 /* ---------- Ceremony ---------- */
 .ceremony{
@@ -1385,8 +1394,8 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
 
   <!-- ============ SKUPINY ============ -->
   <section class="view" id="view-groups">
-    <p class="eyebrow" data-i18n="groups.eyebrow">Krok 2</p>
-    <h2 class="section" data-i18n="groups.title">Skupinová fáza</h2>
+    <p class="eyebrow" id="groups-eyebrow">Krok 2</p>
+    <h2 class="section" id="groups-title">Skupinová fáza</h2>
     <div id="groups-body"></div>
   </section>
 
@@ -1594,7 +1603,7 @@ const I18N = {
     "opt.groups": "Počet skupín",
     "opt.groupsHint": "Tímy sa rozdelia rovnomerne. So skupinami nesúvisí počet stolov.",
     "opt.rounds": "Počet kôl",
-    "opt.roundsHint": "Každý tím odohrá presne toľko zápasov. Odporúčaných je 5.",
+    "opt.roundsHint": "Každý tím odohrá toľko zápasov, pri nepárnom počte má v každom kole jeden tím voľno. Odporúčaných je 5.",
     "opt.roster": "Čo zapisujeme o tímoch",
     "opt.rosterTeams": "Iba tímy", "opt.rosterPlayers": "Tímy + mená",
     "opt.rosterHintPlayers": "Pri každom tíme vyplníš mená dvoch hráčov. Odomkne to individuálne tabuľky.",
@@ -1629,11 +1638,10 @@ const I18N = {
     "teams.group": "Skupina {g}",
     "teams.locked": "Turnaj je rozlosovaný — nové tímy sa už pridať nedajú a názvy tímov sa nedajú meniť, rozhodilo by to rozpis aj odohrané výsledky. Mená hráčov opraviť môžeš. Ak treba súpisku naozaj zmeniť, rozlosuj turnaj nanovo.",
     "teams.draw": "Rozlosovať a spustiť turnaj", "teams.redraw": "Rozlosovať znova",
-    "teams.needMore": "Pre formát „{mode}“ treba aspoň {n} tímov. Zatiaľ ich máš {have}.",
+    "teams.needMore": "Pre formát „{mode}“ treba aspoň {n}. Zatiaľ ich máš {have}.",
     "teams.needNames": "Doplň mená hráčov — chýbajú pri {what}.",
     "teams.needNamesOne": "tíme {name}",
     "teams.summaryGroups": "skupiny {list}",
-    "teams.summaryRounds": "{n} kôl",
     "teams.summaryEst": "odhad {time}",
     "teams.redrawWarn": "Nové losovanie vymaže všetky výsledky.",
     "teams.drawRandom": "Losovanie je náhodné.",
@@ -1642,20 +1650,24 @@ const I18N = {
     "teams.deleteConfirm": "Zmazať tím „{name}“? Losovanie aj všetky výsledky sa zrušia.",
 
     "groups.eyebrow": "Krok 2 · každý s každým",
+    "groups.eyebrowSwiss": "Krok 2 · pevný počet kôl",
     "groups.title": "Skupinová fáza",
+    "groups.titleSwiss": "Švajčiarsky systém",
+    "groups.titleSingle": "Jedna skupina",
     "groups.notDrawn": "Najprv pridaj tímy a rozlosuj skupiny na karte Tímy.",
     "groups.progress": "Odohrané {done} / {total}",
     "groups.roundOf": "kolo {a} / {b}",
     "groups.buildBracket": "Vygenerovať pavúk", "groups.rebuildBracket": "Pregenerovať pavúk",
     "groups.allRoundsPlayed": "Odohrané všetky kolá",
     "groups.drawRound": "Vylosovať {n}. kolo",
+    "groups.autoDraw": "ďalšie kolo sa vylosuje samo",
+    "groups.lastRound": "posledné kolo",
     "groups.standings": "Priebežná tabuľka",
     "groups.schedule": "Rozpis kôl",
     "groups.table": "Tabuľka", "groups.list": "Rozpis",
     "groups.group": "Skupina {g}", "groups.scheduleOf": "Rozpis {g}",
     "groups.emptyGroup": "Skupina {g} je prázdna.",
     "groups.noTeams": "Žiadne tímy.",
-    "groups.roundsOf": "{a} / {b} kôl",
 
     "col.team": "Tím", "col.played": "Z", "col.wins": "V", "col.draws": "R",
     "col.losses": "P", "col.free": "Voľno", "col.cups": "Poháre", "col.diff": "+/−",
@@ -1684,6 +1696,10 @@ const I18N = {
     "bracket.byeAdvance": "voľný žreb → postup",
     "bracket.waitingPrev": "čaká na predošlé kolo",
     "bracket.recordAt": "stôl {n} · zapísať výsledok",
+    "bracket.record": "zapísať výsledok",
+    "bracket.edit": "upraviť výsledok",
+    "bracket.noMatch": "nehrá sa",
+    "bracket.outdated": "Výsledky v skupinách sa zmenili, nasadenie v pavúku už podľa nich nesedí. Ak ho chceš opraviť, pregeneruj pavúk na karte Skupiny.",
     "bracket.blowsPair": "{a} : {b} vyfuknutí",
     "bracket.champion": "Víťaz turnaja",
     "bracket.toResults": "Stupienok a finálna tabuľka",
@@ -1704,21 +1720,22 @@ const I18N = {
     "results.nothingYet": "Zatiaľ nie je čo exportovať. Pridaj tímy, alebo načítaj uložený turnaj z JSON súboru.",
     "results.teamStats": "Štatistiky tímov",
     "results.finalTable": "Finálna tabuľka",
-    "results.finalNote": "Poradie určuje, ako ďaleko sa tím dostal v pavúku. Semifinalistov rozdelí zápas o 3. miesto, zvyšné rovnosti body zo skupiny.",
+    "results.finalNote": "Poradie určuje, ako ďaleko sa tím dostal v pavúku. Semifinalistov rozdelí zápas o 3. miesto, zvyšné rovnosti celkový počet bodov.",
+    "results.finalNoteDouble": "Poradie určuje, ako dlho sa tím udržal v turnaji. Tímy, ktoré vypadli v rovnakom kole, rozdelí celkový počet bodov.",
+    "results.finalNoteTable": "Poradie je priamo podľa tabuľky: body, rozdiel pohárov, vzájomné zápasy, trafené poháre.",
+    "results.thirdPending": "3. miesto je zatiaľ predbežné, podľa bodov. Zápas o 3. miesto ešte nemá výsledok.",
     "results.played": "Odohrané zápasy ({n})",
     "results.noneRecorded": "Zatiaľ žiadny zapísaný výsledok.",
     "results.tie": "remíza",
     "results.topScorers": "Najlepší strelci", "results.blowKing": "Blowjob King",
     "results.noPlayerData": "Zatiaľ nikto nič nezapísal.",
-    "results.unattributed": "{n} {verb} ku konkrétnemu hráčovi, takže súčet nesedí s tímovými štatistikami.",
-    "results.unattributedOne": "nebol priradený", "results.unattributedMany": "nebolo priradených",
+    "results.unattributed": "Nepriradené ku konkrétnemu hráčovi: {n}. Súčet preto nesedí s tímovými štatistikami.",
 
     "podium.winner": "Víťaz turnaja",
     "podium.replay": "Prehrať animáciu znova",
     "podium.topScorer": "Najlepší strelec",
     "podium.stats": "{w}V {d}R {l}P · {p} b.",
     "podium.scorerMeta": "{team} · {cups}",
-    "podium.cupsHit": "trafených pohárov", "podium.blowsMade": "vyfuknutí",
     "exit.winner": "Víťaz", "exit.table": "Tabuľka", "exit.none": "—",
 
     "modal.title": "Zápis výsledku",
@@ -1748,10 +1765,11 @@ const I18N = {
     "board.needScorers": "Zapni zapisovanie strelcov.",
     "board.needKing": "Zapni zapisovanie Blowjob Kinga.",
     "board.noBracket": "Tento formát pavúk nemá.",
+    "board.byeSlot": "voľný žreb",
     "board.p.now": "Práve sa hrá", "board.p.nowHint": "Aktuálny zápas na každom stole.",
     "board.p.next": "Nasledujúce zápasy", "board.p.nextHint": "Kto ide na rad, aby sa tímy stihli pripraviť.",
-    "board.p.standings": "Priebežná tabuľka", "board.p.standingsHint": "Poradie v skupinách alebo celková tabuľka.",
-    "board.p.bracket": "Pavúk", "board.p.bracketHint": "Posledné odohrané kolo vyraďovačky.",
+    "board.p.standings": "Priebežná tabuľka", "board.p.standingsHint": "Poradie v skupinách, inak celková tabuľka zo všetkých zápasov.",
+    "board.p.bracket": "Pavúk", "board.p.bracketHint": "Aktuálne kolo vyraďovačky.",
     "board.p.scorer": "Najlepší strelci", "board.p.scorerHint": "Top 3 strelci. Len ak ich zapisuješ.",
     "board.p.blower": "Blowjob King", "board.p.blowerHint": "Top 3 vo vyfuknutiach. Len ak ich zapisuješ.",
     "board.p.timer": "Časomiera", "board.p.timerHint": "Koľko turnaj beží a ako je na tom oproti odhadu.",
@@ -1762,6 +1780,7 @@ const I18N = {
     "board.noRecord": "Zatiaľ bez zápisu.",
     "board.tableHead": "Tabuľka",
     "board.sinceStart": "od začiatku", "board.estTotal": "odhad celkom",
+    "board.totalTime": "trvanie turnaja",
     "board.onSchedule": "podľa plánu", "board.behind": "meškanie {t}", "board.ahead": "náskok {t}",
     "board.progress": "{done} / {total} zápasov",
     "board.updated": "Aktualizované {time}", "board.live": "● naživo",
@@ -1780,8 +1799,11 @@ const I18N = {
     "cer.catScorers": "Najlepší strelci", "cer.titleScorers": "Kráľ strelcov",
     "cer.catBlowers": "Vyfuknutia", "cer.titleBlowers": "Blowjob King",
 
-    "act.bracketIncomplete": "V skupinách ostáva {n} nedohraných zápasov. Vygenerovať pavúk aj tak? Nasadenie bude podľa priebežnej tabuľky.",
+    "act.bracketIncomplete": "Nedohrané zápasy v skupinách: {n}. Vygenerovať pavúk aj tak? Nasadenie bude podľa priebežnej tabuľky.",
     "act.bracketExists": "Pavúk už existuje. Pregenerovanie zmaže všetky jeho výsledky. Pokračovať?",
+    "act.cascade": "Touto zmenou sa zmenia súperi v ďalších kolách. Zmažú sa už zapísané výsledky (počet: {n}). Pokračovať?",
+    "act.swissRedraw": "Oprava mení tabuľku, podľa ktorej sa losovalo {n}. kolo. Vylosovať ho nanovo? Zatiaľ v ňom nie je žiadny výsledok.",
+    "act.ceremonyThird": "Zápas o 3. miesto ešte nemá výsledok, tretie miesto by sa určilo podľa bodov. Spustiť vyhlásenie aj tak?",
     "act.redrawConfirm": "Nové losovanie zmaže všetky zápasy aj výsledky. Pokračovať?",
     "act.resetConfirm": "Zmazať celý turnaj a začať odznova?",
     "act.importConfirm": "Načítať turnaj zo súboru? Aktuálny turnaj sa prepíše.",
@@ -1802,7 +1824,7 @@ const I18N = {
     "csv.playedQ": "Odohrané", "csv.yes": "áno", "csv.no": "nie",
 
     "txt.title": "BEERPONG TURNAJ", "txt.format": "FORMÁT: {mode} · {tables}",
-    "txt.estimate": "ODHAD: {time} ({matches} zápasov, {rounds} kôl)",
+    "txt.estimate": "ODHAD: {time} ({matches}, {rounds})",
     "txt.teams": "TÍMY ({n})", "txt.group": "  Skupina {g} ({n})",
     "txt.scheduleRounds": "ROZPIS KÔL", "txt.scheduleGroup": "ROZPIS — SKUPINA {g}",
     "txt.roundN": "  {n}. kolo", "txt.freeRound": "voľno v tomto kole",
@@ -1876,7 +1898,7 @@ const I18N = {
     "opt.groups": "Number of groups",
     "opt.groupsHint": "Teams are split evenly. The group count is independent of the table count.",
     "opt.rounds": "Number of rounds",
-    "opt.roundsHint": "Every team plays exactly this many matches. Five is a good default.",
+    "opt.roundsHint": "Every team plays this many matches; with an odd count one team sits out each round. Five is a good default.",
     "opt.roster": "What you record about teams",
     "opt.rosterTeams": "Teams only", "opt.rosterPlayers": "Teams + names",
     "opt.rosterHintPlayers": "Each team gets two named players. This unlocks the individual leaderboards.",
@@ -1911,11 +1933,10 @@ const I18N = {
     "teams.group": "Group {g}",
     "teams.locked": "The draw is done — teams can no longer be added and team names are locked, as they would stop matching the schedule and the results already recorded. Player names can still be fixed. If the line-up really has to change, draw the tournament again.",
     "teams.draw": "Draw and start", "teams.redraw": "Draw again",
-    "teams.needMore": "The “{mode}” format needs at least {n} teams. You have {have}.",
+    "teams.needMore": "The “{mode}” format needs at least {n}. You have {have}.",
     "teams.needNames": "Fill in the player names — missing for {what}.",
     "teams.needNamesOne": "team {name}",
     "teams.summaryGroups": "groups {list}",
-    "teams.summaryRounds": "{n} rounds",
     "teams.summaryEst": "about {time}",
     "teams.redrawWarn": "Drawing again wipes every result.",
     "teams.drawRandom": "The draw is random.",
@@ -1924,20 +1945,24 @@ const I18N = {
     "teams.deleteConfirm": "Delete team “{name}”? The draw and all results will be discarded.",
 
     "groups.eyebrow": "Step 2 · round robin",
+    "groups.eyebrowSwiss": "Step 2 · fixed number of rounds",
     "groups.title": "Group stage",
+    "groups.titleSwiss": "Swiss system",
+    "groups.titleSingle": "Single group",
     "groups.notDrawn": "Add teams and draw the groups on the Teams tab first.",
     "groups.progress": "Played {done} / {total}",
     "groups.roundOf": "round {a} / {b}",
     "groups.buildBracket": "Generate the bracket", "groups.rebuildBracket": "Rebuild the bracket",
     "groups.allRoundsPlayed": "All rounds played",
     "groups.drawRound": "Draw round {n}",
+    "groups.autoDraw": "the next round is drawn automatically",
+    "groups.lastRound": "last round",
     "groups.standings": "Standings",
     "groups.schedule": "Round schedule",
     "groups.table": "Standings", "groups.list": "Schedule",
     "groups.group": "Group {g}", "groups.scheduleOf": "Group {g} schedule",
     "groups.emptyGroup": "Group {g} is empty.",
     "groups.noTeams": "No teams.",
-    "groups.roundsOf": "{a} / {b} rounds",
 
     "col.team": "Team", "col.played": "P", "col.wins": "W", "col.draws": "T",
     "col.losses": "L", "col.free": "Bye", "col.cups": "Cups", "col.diff": "+/−",
@@ -1966,6 +1991,10 @@ const I18N = {
     "bracket.byeAdvance": "bye → through",
     "bracket.waitingPrev": "waiting on the previous round",
     "bracket.recordAt": "table {n} · record the result",
+    "bracket.record": "record the result",
+    "bracket.edit": "edit the result",
+    "bracket.noMatch": "not played",
+    "bracket.outdated": "Group results have changed, so the seeding of this bracket no longer matches them. To fix it, rebuild the bracket on the Groups tab.",
     "bracket.blowsPair": "{a} : {b} blow-outs",
     "bracket.champion": "Tournament winner",
     "bracket.toResults": "Podium and final table",
@@ -1986,21 +2015,22 @@ const I18N = {
     "results.nothingYet": "Nothing to export yet. Add teams, or load a saved tournament from a JSON file.",
     "results.teamStats": "Team statistics",
     "results.finalTable": "Final table",
-    "results.finalNote": "The order follows how far each team got in the bracket. The third-place match separates the semi-finalists; any remaining ties are settled on group points.",
+    "results.finalNote": "The order follows how far each team got in the bracket. The third-place match separates the semi-finalists; any remaining ties are settled on total points.",
+    "results.finalNoteDouble": "The order follows how long each team stayed in. Teams knocked out in the same round are separated on total points.",
+    "results.finalNoteTable": "The order is taken straight from the standings: points, cup difference, head-to-head, cups sunk.",
+    "results.thirdPending": "Third place is provisional, based on points. The third-place match has no result yet.",
     "results.played": "Matches played ({n})",
     "results.noneRecorded": "No result recorded yet.",
     "results.tie": "tie",
     "results.topScorers": "Top scorers", "results.blowKing": "Blowjob King",
     "results.noPlayerData": "Nobody has recorded anything yet.",
-    "results.unattributed": "{n} {verb} to a specific player, so the totals do not match the team statistics.",
-    "results.unattributedOne": "was not credited", "results.unattributedMany": "were not credited",
+    "results.unattributed": "Not credited to a specific player: {n}. The totals therefore do not match the team statistics.",
 
     "podium.winner": "Tournament winner",
     "podium.replay": "Play the animation again",
     "podium.topScorer": "Top scorer",
     "podium.stats": "{w}W {d}T {l}L · {p} pts",
     "podium.scorerMeta": "{team} · {cups}",
-    "podium.cupsHit": "cups sunk", "podium.blowsMade": "blow-outs",
     "exit.winner": "Winner", "exit.table": "Standings", "exit.none": "—",
 
     "modal.title": "Record the result",
@@ -2030,10 +2060,11 @@ const I18N = {
     "board.needScorers": "Turn on scorer recording.",
     "board.needKing": "Turn on Blowjob King recording.",
     "board.noBracket": "This format has no bracket.",
+    "board.byeSlot": "bye",
     "board.p.now": "Now playing", "board.p.nowHint": "The current match on every table.",
     "board.p.next": "Upcoming matches", "board.p.nextHint": "Who is up next, so teams can get ready.",
-    "board.p.standings": "Standings", "board.p.standingsHint": "Group tables or the overall standings.",
-    "board.p.bracket": "Bracket", "board.p.bracketHint": "The latest knockout round.",
+    "board.p.standings": "Standings", "board.p.standingsHint": "Group tables, otherwise overall standings from all matches.",
+    "board.p.bracket": "Bracket", "board.p.bracketHint": "The current knockout round.",
     "board.p.scorer": "Top scorers", "board.p.scorerHint": "Top 3 scorers. Only if you record them.",
     "board.p.blower": "Blowjob King", "board.p.blowerHint": "Top 3 by blow-outs. Only if you record them.",
     "board.p.timer": "Clock", "board.p.timerHint": "How long the tournament has run and how it compares to the estimate.",
@@ -2044,6 +2075,7 @@ const I18N = {
     "board.noRecord": "Nothing recorded yet.",
     "board.tableHead": "Standings",
     "board.sinceStart": "since the start", "board.estTotal": "estimated total",
+    "board.totalTime": "total length",
     "board.onSchedule": "on schedule", "board.behind": "{t} behind", "board.ahead": "{t} ahead",
     "board.progress": "{done} / {total} matches",
     "board.updated": "Updated {time}", "board.live": "● live",
@@ -2062,8 +2094,11 @@ const I18N = {
     "cer.catScorers": "Top scorers", "cer.titleScorers": "Top scorer",
     "cer.catBlowers": "Blow-outs", "cer.titleBlowers": "Blowjob King",
 
-    "act.bracketIncomplete": "{n} group matches are still unplayed. Generate the bracket anyway? Seeding will follow the current standings.",
+    "act.bracketIncomplete": "Unplayed group matches: {n}. Generate the bracket anyway? Seeding will follow the current standings.",
     "act.bracketExists": "A bracket already exists. Rebuilding it wipes every result in it. Continue?",
+    "act.cascade": "This change alters who plays in later rounds. Results already recorded there will be wiped (count: {n}). Continue?",
+    "act.swissRedraw": "This correction changes the standings round {n} was drawn from. Draw it again? It has no results yet.",
+    "act.ceremonyThird": "The third-place match has no result yet, so third place would be decided on points. Start the ceremony anyway?",
     "act.redrawConfirm": "Drawing again wipes every match and result. Continue?",
     "act.resetConfirm": "Delete the whole tournament and start over?",
     "act.importConfirm": "Load the tournament from this file? The current one will be overwritten.",
@@ -2084,7 +2119,7 @@ const I18N = {
     "csv.playedQ": "Played", "csv.yes": "yes", "csv.no": "no",
 
     "txt.title": "BEERPONG TOURNAMENT", "txt.format": "FORMAT: {mode} · {tables}",
-    "txt.estimate": "ESTIMATE: {time} ({matches} matches, {rounds} rounds)",
+    "txt.estimate": "ESTIMATE: {time} ({matches}, {rounds})",
     "txt.teams": "TEAMS ({n})", "txt.group": "  Group {g} ({n})",
     "txt.scheduleRounds": "ROUND SCHEDULE", "txt.scheduleGroup": "SCHEDULE — GROUP {g}",
     "txt.roundN": "  Round {n}", "txt.freeRound": "bye this round",
@@ -2103,13 +2138,11 @@ const I18N = {
   }
 };
 
-let LANG = (function(){
-  try{
-    const saved = localStorage.getItem(LANG_KEY);
-    if(saved === "sk" || saved === "en") return saved;
-  }catch(e){}
-  return (navigator.language || "").toLowerCase().indexOf("sk") === 0 ? "sk" : "sk";
-})();
+function readLang(){
+  try{ return localStorage.getItem(LANG_KEY) === "en" ? "en" : "sk"; }
+  catch(e){ return "sk"; }
+}
+let LANG = readLang();
 
 /** Translate `key`, filling {placeholders} from `vars`. */
 function tr(key, vars){
@@ -2209,6 +2242,22 @@ const DEFAULT_CONFIG = {
   trackBlowKing: false   // who blew them out (needs players + trackBlows)
 };
 
+/** Team and match ids end up in HTML attributes, so only these are accepted.
+    Must stay above the first loadState() call. */
+const SAFE_ID = /^[\w-]+$/;
+
+/** Allowed range of every numeric setting: [min, max]. */
+const CONFIG_LIMITS = {
+  tables: [1, 8], groupCount: [2, 4], swissRounds: [1, 7],
+  matchMinutes: [1, 90], breakMinutes: [0, 60], estimateTeams: [0, 64]
+};
+
+function clampConfig(key, value){
+  const [min, max] = CONFIG_LIMITS[key];
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : DEFAULT_CONFIG[key];
+}
+
 /** Panels the second-screen board can show, in the order they are laid out. */
 const BOARD_PANELS = ["now", "next", "standings", "bracket", "scorer", "blower", "timer"];
 
@@ -2251,19 +2300,54 @@ function emptyState(){
   };
 }
 
+function isSafeId(v){ return typeof v === "string" && SAFE_ID.test(v); }
+
+function validTeam(t){
+  return !!t && isSafeId(t.id) && typeof t.name === "string"
+    && (t.group == null || ["A", "B", "C", "D"].indexOf(t.group) !== -1)
+    && (t.players == null || (Array.isArray(t.players) && t.players.every(p => !!p)));
+}
+
+function validMatch(m){
+  return !!m && isSafeId(m.id)
+    && (Number.isFinite(m.round) || m.round === "third" || m.round === "grand")
+    && [m.a, m.b].every(v => v == null || isSafeId(v))
+    && [m.cupsA, m.cupsB, m.blowsA, m.blowsB, m.table]
+      .every(v => v == null || (Number.isFinite(v) && v >= 0))
+    && (!m.done || (Number.isFinite(m.cupsA) && Number.isFinite(m.cupsB)));
+}
+
+function validBracket(br){
+  const rounds = list => Array.isArray(list) && list.length > 0
+    && list.every(r => Array.isArray(r) && r.length > 0 && r.every(validMatch));
+  return Number.isFinite(br.size) && rounds(br.rounds)
+    && (br.third == null || validMatch(br.third))
+    && (br.losers == null || (rounds(br.losers) && validMatch(br.grandFinal)));
+}
+
 /**
- * Restore a saved tournament. Tournaments saved before configurable modes
- * existed have no `config`; they were always two groups on two tables,
- * so they are filled in with exactly that and keep working unchanged.
+ * Turn stored or imported data into a usable state, or null when it is not
+ * a tournament. Tournaments saved before configurable modes existed have no
+ * `config`; they were always two groups on two tables, so they are filled in
+ * with exactly that and keep working unchanged.
  */
+function normalizeState(raw){
+  if(!raw || !Array.isArray(raw.teams) || !raw.teams.every(validTeam)) return null;
+  const next = Object.assign(emptyState(), raw);
+  if(!Array.isArray(next.groupMatches) || !next.groupMatches.every(validMatch)) return null;
+  if(next.bracket && !validBracket(next.bracket)) return null;
+
+  next.config = Object.assign({}, DEFAULT_CONFIG, raw.config || {});
+  Object.keys(CONFIG_LIMITS).forEach(key => {
+    next.config[key] = clampConfig(key, next.config[key]);
+  });
+  return next;
+}
+
+/** Restore the tournament saved in this browser. */
 function loadState(){
   try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(!raw) return null;
-    const parsed = JSON.parse(raw);
-    if(!parsed || !Array.isArray(parsed.teams)) return null;
-    parsed.config = Object.assign({}, DEFAULT_CONFIG, parsed.config || {});
-    return parsed;
+    return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)));
   }catch(e){ return null; }
 }
 
@@ -2432,6 +2516,7 @@ function clearResult(m){
   m.scorersA = null; m.scorersB = null;
   m.blowersA = null; m.blowersB = null;
   m.done = false;
+  m.table = null;
 }
 
 function newMatch(fields){
@@ -2439,7 +2524,7 @@ function newMatch(fields){
     id: uid("m"), stage: "group", round: 0,
     a: null, b: null,
     cupsA: null, cupsB: null, blowsA: 0, blowsB: 0,
-    done: false, bye: false
+    done: false, bye: false, table: null
   }, fields);
 }
 
@@ -2508,10 +2593,12 @@ function drawGroups(){
 
   state.drawn = true;
   state.startedAt = Date.now();     // reference point for the board clock
+  state.finishedAt = null;
 
   // modes without a group phase start straight away
   if(mode() === "swiss") buildSwissRound(0, order);
   if(!modeInfo().groups && modeInfo().bracket) buildBracket(order);
+  assignTables();
 }
 
 /* =========================================================================
@@ -2534,6 +2621,9 @@ function swissComplete(){
     && state.groupMatches.every(m => m.done || m.bye);
 }
 
+/** Key of a pairing regardless of sides; a walkover pairs the team with null. */
+function pairKey(x, y){ return [x || "", y || ""].sort().join("|"); }
+
 /** True once every match of the newest Swiss round has a result. */
 function swissRoundFinished(){
   const r = swissRoundsPlayed() - 1;
@@ -2541,86 +2631,115 @@ function swissRoundFinished(){
   return state.groupMatches.filter(m => m.round === r).every(m => m.done || m.bye);
 }
 
-function havePlayed(x, y){
-  return state.groupMatches.some(m =>
-    (m.a === x && m.b === y) || (m.a === y && m.b === x));
-}
-
 /**
- * Pair up one Swiss round. Teams are ordered by current standing and paired
- * greedily with the nearest opponent they have not met yet; with an odd
- * count the lowest-ranked unpaired team gets a walkover. `presetOrder`
- * seeds the very first round at random.
+ * Draw one Swiss round. Teams are ordered by current standing and paired with
+ * the nearest opponent they have not met yet; with an odd count the lowest
+ * team that has not rested yet gets a walkover. `presetOrder` seeds the very
+ * first round at random.
  */
 function buildSwissRound(roundIdx, presetOrder){
   const ranked = roundIdx === 0 && presetOrder
     ? presetOrder.slice()
     : standings(null).map(r => r.id);
+  const plan = planSwissRound(ranked, swissRoundCount() - roundIdx - 1);
 
-  const pool = ranked.slice();
-  // odd count: the lowest-ranked team that has not had one yet sits out
-  let resting = null;
-  if(pool.length % 2 === 1){
-    let k = pool.length - 1;
-    while(k > 0 && hasHadBye(pool[k])) k--;
-    resting = pool.splice(k, 1)[0];
-  }
-
-  const pairs = pairUp(pool) || pairGreedy(pool);
-
-  pairs.forEach(([a, b]) => {
+  plan.pairs.forEach(([a, b]) => {
     state.groupMatches.push(newMatch({ stage:"swiss", group:null, round:roundIdx, a, b }));
   });
-
-  if(resting){
+  if(plan.resting){
     state.groupMatches.push(newMatch({
-      stage:"swiss", group:null, round:roundIdx, a: resting, b: null, bye: true
+      stage:"swiss", group:null, round:roundIdx, a: plan.resting, b: null, bye: true
     }));
   }
 }
 
-function hasHadBye(id){
-  return state.groupMatches.some(m => m.bye && m.a === id);
+/**
+ * Choose the pairs of a round. In a small field the obvious pairing can make a
+ * later rematch unavoidable, so a pairing is taken only if the `roundsLeft`
+ * rounds after it can still be drawn without one.
+ */
+function planSwissRound(ranked, roundsLeft){
+  const met = new Set(state.groupMatches.map(m => pairKey(m.a, m.b)));
+  const odd = ranked.length % 2 === 1;
+  let resting = odd ? ranked.slice().reverse().filter(id => !met.has(pairKey(id, null))) : [null];
+  if(resting.length === 0) resting = [ranked[ranked.length - 1]];
+  const everyone = odd ? ranked.concat(null) : ranked;
+
+  for(const ahead of [roundsLeft, 0]){
+    for(const rest of resting){
+      const pairs = pairUp(ranked.filter(id => id !== rest), met, found => {
+        const next = withPairs(met, found);
+        if(odd) next.add(pairKey(rest, null));
+        return canFinishSwiss(everyone, next, ahead, { left: 5000 });
+      }, { left: 20000 });
+      if(pairs) return { pairs, resting: rest };
+    }
+  }
+  return { pairs: pairGreedy(ranked.filter(id => id !== resting[0]), met), resting: resting[0] };
+}
+
+function withPairs(met, pairs){
+  const next = new Set(met);
+  pairs.forEach(([a, b]) => next.add(pairKey(a, b)));
+  return next;
+}
+
+/** Can `rounds` more rounds be drawn without a rematch? Yes if the budget runs out. */
+function canFinishSwiss(ids, met, rounds, budget){
+  if(rounds <= 0) return true;
+  const found = pairUp(ids, met,
+    pairs => canFinishSwiss(ids, withPairs(met, pairs), rounds - 1, budget), budget);
+  return !!found || budget.left <= 0;
 }
 
 /**
- * Pair the whole field so that nobody meets an opponent twice. Works down
- * the standings and backtracks when a choice leaves someone unpairable;
- * gives up after a bounded number of attempts so a pathological field can
- * never hang the browser.
+ * Pair the whole field so that nobody meets an opponent twice and `accept`
+ * agrees. Works down the standings and backtracks; `budget` bounds the number
+ * of steps so a pathological field can never hang the browser.
  */
-function pairUp(ids){
-  let steps = 0;
-  const STEP_LIMIT = 20000;
-
-  function search(rest){
-    if(rest.length === 0) return [];
-    if(++steps > STEP_LIMIT) return null;
+function pairUp(ids, met, accept, budget){
+  function search(rest, pairs){
+    if(rest.length === 0) return accept(pairs) ? pairs : null;
+    if(budget.left-- <= 0) return null;
     const a = rest[0];
     for(let i = 1; i < rest.length; i++){
-      const b = rest[i];
-      if(havePlayed(a, b)) continue;
-      const remaining = rest.filter((_, k) => k !== 0 && k !== i);
-      const tail = search(remaining);
-      if(tail) return [[a, b]].concat(tail);
+      if(met.has(pairKey(a, rest[i]))) continue;
+      const found = search(rest.filter((_, k) => k !== 0 && k !== i), pairs.concat([[a, rest[i]]]));
+      if(found) return found;
     }
     return null;
   }
-
-  return search(ids.slice());
+  return search(ids, []);
 }
 
 /** Fallback when a rematch-free pairing does not exist: nearest opponent. */
-function pairGreedy(ids){
+function pairGreedy(ids, met){
   const pool = ids.slice();
   const pairs = [];
   while(pool.length > 1){
     const a = pool.shift();
-    let j = pool.findIndex(b => !havePlayed(a, b));
-    if(j === -1) j = 0;
+    const j = Math.max(0, pool.findIndex(b => !met.has(pairKey(a, b))));
     pairs.push([a, pool.splice(j, 1)[0]]);
   }
   return pairs;
+}
+
+/**
+ * A corrected result can change who should meet in the round drawn from it.
+ * While nothing is recorded in that round, offer to draw it again.
+ */
+function redrawSwissRound(corrected){
+  const last = swissRoundsPlayed() - 1;
+  const isLast = m => m.round === last;
+  const previous = state.groupMatches;
+  const key = () => state.groupMatches.filter(isLast).map(m => pairKey(m.a, m.b)).sort().join();
+
+  if(corrected.round !== last - 1 || previous.some(m => isLast(m) && m.done)) return;
+  const before = key();
+  state.groupMatches = previous.filter(m => !isLast(m));
+  if(swissRoundFinished()) buildSwissRound(last);
+  else{ state.groupMatches = previous; return; }
+  if(key() === before || !confirm(tr("act.swissRedraw", {n: last + 1}))) state.groupMatches = previous;
 }
 
 /** Open the next Swiss round once the current one is finished. */
@@ -2642,7 +2761,7 @@ const POINTS_DRAW = 1;
 
 /**
  * Standings for one group, sorted by: points, cup difference,
- * head-to-head result, cups scored, then name.
+ * head-to-head results, cups scored, then name.
  */
 function standings(group){
   const rows = state.teams
@@ -2685,33 +2804,52 @@ function standings(group){
     r.points = r.wins * POINTS_WIN + r.draws * POINTS_DRAW;
   });
 
-  rows.sort((x, y) => {
-    if(y.points !== x.points) return y.points - x.points;
-    if(y.diff !== x.diff) return y.diff - x.diff;
-    const h2h = headToHead(x.id, y.id);
-    if(h2h !== 0) return h2h;
-    if(y.cupsFor !== x.cupsFor) return y.cupsFor - x.cupsFor;
-    return x.name.localeCompare(y.name, "sk");
-  });
+  rows.sort((x, y) => y.points - x.points || y.diff - x.diff);
 
-  return rows;
+  const ranked = [];
+  while(rows.length){
+    const level = rows.filter(r => r.points === rows[0].points && r.diff === rows[0].diff);
+    ranked.push(...breakTie(level));
+    rows.splice(0, level.length);
+  }
+  return ranked;
 }
 
-/** -1 if x beat y, 1 if y beat x, 0 if undecided. */
-function headToHead(xId, yId){
-  const m = state.groupMatches.find(m =>
-    m.done && ((m.a === xId && m.b === yId) || (m.a === yId && m.b === xId))
-  );
-  if(!m) return 0;
-  const winner = winnerOf(m);
-  if(winner === xId) return -1;
-  if(winner === yId) return 1;
-  return 0;
+/**
+ * Order teams level on points and cup difference: a mini-table of the matches
+ * between them, then cups scored, then name. Comparing pairs one by one would
+ * not do — three teams can beat each other in a circle.
+ */
+function breakTie(level){
+  const byCups = level.slice().sort((x, y) =>
+    y.cupsFor - x.cupsFor || x.name.localeCompare(y.name, "sk"));
+  const mini = level.length > 1 ? headToHeadPoints(level.map(r => r.id)) : null;
+  if(!mini) return byCups;
+  const scores = [...new Set(Object.values(mini))].sort((x, y) => y - x);
+  if(scores.length === 1) return byCups;
+  return scores.flatMap(p => breakTie(level.filter(r => mini[r.id] === p)));
+}
+
+/** Points from matches among `ids` only; null unless they have all met. */
+function headToHeadPoints(ids){
+  const points = {};
+  ids.forEach(id => { points[id] = 0; });
+  for(let i = 0; i < ids.length; i++){
+    for(let j = i + 1; j < ids.length; j++){
+      const key = pairKey(ids[i], ids[j]);
+      const m = state.groupMatches.find(x => x.done && pairKey(x.a, x.b) === key);
+      if(!m) return null;
+      if(isDraw(m)){ points[m.a] += POINTS_DRAW; points[m.b] += POINTS_DRAW; }
+      else points[winnerOf(m)] += POINTS_WIN;
+    }
+  }
+  return points;
 }
 
 function groupProgress(){
-  const total = state.groupMatches.length;
-  const done = state.groupMatches.filter(m => m.done).length;
+  const matches = state.groupMatches.filter(m => !m.bye);
+  const total = matches.length;
+  const done = matches.filter(m => m.done).length;
   return { total, done, complete: total > 0 && done === total };
 }
 
@@ -2731,19 +2869,75 @@ function seedOrder(size){
   return order;
 }
 
+/** Teams tier by tier: all group winners, then all runners-up, and so on. */
+function groupTiers(){
+  const tables = groupLetters().map(g => standings(g));
+  const tiers = [];
+  for(let i = 0; tables.some(t => t[i]); i++){
+    tiers.push(tables.filter(t => t[i]).map(t => t[i].id));
+  }
+  return tiers;
+}
+
+/** The group results a bracket is seeded from, as one flat list. */
+function groupOrder(){ return groupTiers().flat(); }
+
+/** True when group results changed after the bracket was seeded from them. */
+function bracketOutdated(){
+  const br = state.bracket;
+  if(!br || mode() !== "groups-bracket") return false;
+  return (br.order || br.seeds || []).join() !== groupOrder().join();
+}
+
+function bracketSize(n){
+  let size = 2;
+  while(size < n) size *= 2;
+  return size;
+}
+
+function permutations(list){
+  if(list.length < 2) return [list];
+  return list.flatMap((x, i) =>
+    permutations(list.filter((_, k) => k !== i)).map(rest => [x].concat(rest)));
+}
+
 /**
- * Seeding taken from the group tables: winners first, then runners-up, and
- * so on, cycling through the groups (A1, B1, C1, A2, B2, C2, ...) so teams
- * from the same group meet as late as possible.
+ * Seeding taken from the group tables: winners first, then runners-up, and so
+ * on. Teams of the same tier are interchangeable, so within each tier they are
+ * shuffled around until teams from one group meet as late as possible.
  */
 function seedsFromGroups(){
-  const tables = groupLetters().map(g => standings(g));
-  const seeds = [];
-  const deepest = Math.max(0, ...tables.map(t => t.length));
-  for(let i = 0; i < deepest; i++){
-    tables.forEach(t => { if(t[i]) seeds.push(t[i].id); });
+  const tiers = groupTiers();
+  const place = {};
+  seedOrder(bracketSize(tiers.flat().length)).forEach((seed, i) => { place[seed - 1] = i; });
+
+  const cost = () => {
+    const groups = tiers.flat().map(id => teamById(id).group);
+    let sum = 0;
+    for(let i = 0; i < groups.length; i++){
+      for(let j = i + 1; j < groups.length; j++){
+        if(groups[i] !== groups[j]) continue;
+        const round = 31 - Math.clz32(place[i] ^ place[j]);      // where they could first meet
+        sum += [1e6, 1e3, 1][round] || 0;
+      }
+    }
+    return sum;
+  };
+
+  let best = cost(), improved = true;
+  while(improved){
+    improved = false;
+    tiers.forEach((tier, t) => {
+      let winner = tier;
+      permutations(tier).forEach(option => {
+        tiers[t] = option;
+        const c = cost();
+        if(c < best){ best = c; winner = option; improved = true; }
+      });
+      tiers[t] = winner;
+    });
   }
-  return seeds;
+  return tiers.flat();
 }
 
 /**
@@ -2752,16 +2946,13 @@ function seedsFromGroups(){
  * seeds get a walkover. Pass `presetSeeds` for modes without groups.
  */
 function buildBracket(presetSeeds){
-  const seeds = presetSeeds && presetSeeds.length
-    ? presetSeeds.slice()
-    : seedsFromGroups();
+  const fromGroups = !(presetSeeds && presetSeeds.length);
+  const seeds = fromGroups ? seedsFromGroups() : presetSeeds.slice();
 
   const n = seeds.length;
   if(n < 2) return;
 
-  let size = 2;
-  while(size < n) size *= 2;
-
+  const size = bracketSize(n);
   const order = seedOrder(size);
   const first = [];
   for(let i = 0; i < size; i += 2){
@@ -2791,16 +2982,19 @@ function buildBracket(presetSeeds){
   const double = mode() === "double-elim";
 
   // A third-place match only makes sense in single elimination; in double
-  // elimination third place is decided by the losers bracket itself.
-  const third = (!double && rounds.length >= 2)
+  // elimination third place is decided by the losers bracket itself. Three
+  // teams have only one real semi-final, so there is nobody to play it.
+  const third = (!double && n >= 4)
     ? newMatch({ stage:"bracket", round:"third", idx:0 })
     : null;
 
   state.bracket = { size, rounds, third, seeds, double: false };
+  if(fromGroups) state.bracket.order = groupOrder();
 
   if(double) attachLosersBracket(rounds.length);
 
   propagate();
+  assignTables();
 }
 
 /**
@@ -2833,11 +3027,23 @@ function attachLosersBracket(wbRounds){
   br.losers = losers;
   br.grandFinal = newMatch({ stage:"grand", round:"grand", idx:0 });
   br.double = true;
+  br.crossDrops = true;
 }
 
 /** Which winners-bracket round drops its losers into losers round `r`. */
 function dropSourceRound(r){
   return r === 0 ? 0 : (r + 1) / 2;
+}
+
+/**
+ * Which match of winners round `source` drops its loser into slot `i`. Dropouts
+ * cross over — mirrored and neighbour-swapped in turn — so they do not land
+ * next to the teams they have just played. Brackets saved before this existed
+ * have no `crossDrops` and keep their original pairing.
+ */
+function dropMatchIndex(source, i, count){
+  if(!state.bracket.crossDrops || count < 2) return i;
+  return source % 2 === 1 ? count - 1 - i : i ^ 1;
 }
 
 /**
@@ -2896,7 +3102,7 @@ function propagateLosers(){
         b = drops[2 * i + 1] || null;
       }else if(r % 2 === 1){
         a = prev[i] ? winnerOf(prev[i]) : null;
-        b = drops[i] || null;                // fresh dropout from above
+        b = drops[dropMatchIndex(dropSourceRound(r), i, drops.length)] || null;   // fresh dropout from above
       }else{
         a = prev[2 * i] ? winnerOf(prev[2 * i]) : null;
         b = prev[2 * i + 1] ? winnerOf(prev[2 * i + 1]) : null;
@@ -2906,8 +3112,8 @@ function propagateLosers(){
       m.a = a;
       m.b = b;
       // one side known and the other permanently empty -> walkover
-      m.bye = (!!a && !b && losersSlotSettled(r, i, "b"))
-           || (!a && !!b && losersSlotSettled(r, i, "a"));
+      m.bye = (!!a && !b && !losersSlotFills(r, i, "b"))
+           || (!a && !!b && !losersSlotFills(r, i, "a"));
     });
   });
 
@@ -2922,26 +3128,36 @@ function propagateLosers(){
 }
 
 /**
- * True when a losers-bracket slot can never be filled — its feeder is a
- * walkover or an empty pairing, so waiting for an opponent is pointless.
+ * Will a losers-bracket slot ever hold a team? Depends only on the walkovers
+ * of the first round, never on results, so a match that is merely waiting is
+ * not mistaken for a walkover.
  */
-function losersSlotSettled(r, i, slot){
-  const br = state.bracket;
+function losersSlotFills(r, i, slot){
+  const feeds = (round, idx) =>
+    losersSlotFills(round, idx, "a") || losersSlotFills(round, idx, "b");
   if(r === 0){
-    const src = br.rounds[0][slot === "a" ? 2 * i : 2 * i + 1];
-    return !src || src.bye || (!src.a && !src.b);
+    const src = state.bracket.rounds[0][slot === "a" ? 2 * i : 2 * i + 1];
+    return !!src && !src.bye;
   }
-  if(r % 2 === 1){
-    if(slot === "b"){
-      const src = br.rounds[dropSourceRound(r)][i];
-      return !src || src.bye || (!src.a && !src.b);
-    }
-    const src = br.losers[r - 1][i];
-    return !src || (!src.a && !src.b);
-  }
-  const src = br.losers[r - 1][slot === "a" ? 2 * i : 2 * i + 1];
-  return !src || (!src.a && !src.b);
+  if(r % 2 === 1) return slot === "b" || feeds(r - 1, i);
+  return feeds(r - 1, slot === "a" ? 2 * i : 2 * i + 1);
 }
+
+/** Walkovers and bracket slots that will never see a match. */
+function neverPlayed(m){
+  if(m.bye) return true;
+  if(m.stage === "losers"){
+    return !losersSlotFills(m.round, m.idx, "a") || !losersSlotFills(m.round, m.idx, "b");
+  }
+  if(m.round === "third"){
+    const rounds = state.bracket.rounds;
+    return rounds[rounds.length - 2].some(s => s.bye);
+  }
+  return false;
+}
+
+/** Every match of the schedule that is, or will be, really played. */
+function matchesToPlay(){ return allMatches().filter(m => !neverPlayed(m)); }
 
 function roundTitle(r, total){
   const fromEnd = total - 1 - r;
@@ -2974,10 +3190,19 @@ function champion(){
   return table.length ? table[0].id : null;
 }
 
+/** The final is over but the third-place match has no result yet. */
+function thirdPlacePending(){
+  const third = state.bracket && state.bracket.third;
+  return !!third && !neverPlayed(third) && !third.done;
+}
+
+/** Everything is decided, third place included. */
+function tournamentFinished(){ return !!champion() && !thirdPlacePending(); }
+
 /**
  * Final classification of every team, available once the final is recorded.
  * Teams are ranked by how far they got in the bracket; the third-place match
- * separates the two semi-final losers, and group points break any remaining
+ * separates the two semi-final losers, and total points break any remaining
  * tie inside the same band. Pure read-only — nothing is written to state.
  */
 function finalRanking(){
@@ -2994,7 +3219,7 @@ function finalRanking(){
     const table = standings(mode() === "swiss" ? null : groupLetters()[0]);
     return table.map((r, i) => ({
       id: r.id, name: r.name, group: teamById(r.id) ? teamById(r.id).group : null,
-      exit: 0, rank: i + 1,
+      exit: 0, rank: i + 1, rankLabel: (i + 1) + ".",
       exitLabel: i === 0 ? tr("exit.winner") : tr("exit.table"),
       s: stats[r.id]
     }));
@@ -3048,8 +3273,10 @@ function finalRanking(){
       || x.name.localeCompare(y.name, "sk");
   });
 
+  const shared = thirdPlacePending();
   rows.forEach((r, i) => {
     r.rank = i + 1;
+    r.rankLabel = shared && r.exit === br.rounds.length - 2 ? "3.–4." : r.rank + ".";
     r.exitLabel = exitLabel(r, br, champ);
   });
   return rows;
@@ -3081,23 +3308,35 @@ function matchLabel(m){
   return roundTitle(m.round, state.bracket.rounds.length);
 }
 
-/**
- * Which table a match is played on. Everything that can run at the same
- * time — one group round, one bracket round — is dealt across the available
- * tables in turn, so no table sits idle while another has a queue.
- */
-function matchTable(m){
-  const tables = Math.max(1, Math.min(8, cfg().tables));
-  if(tables === 1) return 1;
+function tableCount(){ return Math.max(1, Math.min(8, cfg().tables)); }
 
-  if(m.stage === "swiss" || m.stage === "group"){
-    // index of this match within everything playable in the same round
-    const sameRound = state.groupMatches.filter(x => x.round === m.round);
-    return (Math.max(0, sameRound.indexOf(m)) % tables) + 1;
-  }
-  if(m.stage === "grand") return 1;
-  if(m.round === "third") return Math.min(2, tables);
-  return ((m.idx || 0) % tables) + 1;
+/** Table a match is (or was) played on; null while it waits for a free one. */
+function matchTable(m){ return m.table || (tableCount() === 1 ? 1 : null); }
+
+/**
+ * Seat matches at tables. A running match keeps its table until it has a
+ * result; free tables take the next match in the queue whose teams are not
+ * playing. Returns true when anything changed.
+ */
+function assignTables(){
+  const free = new Set(Array.from({ length: tableCount() }, (_, i) => i + 1));
+  const busy = new Set();
+  let changed = false;
+  const available = m => !busy.has(m.a) && !busy.has(m.b);
+  const seat = m => { free.delete(m.table); busy.add(m.a).add(m.b); };
+
+  allMatches().forEach(m => {
+    if(m.done || !m.table) return;
+    if(isPlayable(m) && free.has(m.table) && available(m)) seat(m);
+    else{ m.table = null; changed = true; }
+  });
+  matchQueue().forEach(m => {
+    if(m.table || free.size === 0 || !available(m)) return;
+    m.table = Math.min(...free);
+    seat(m);
+    changed = true;
+  });
+  return changed;
 }
 
 /* =========================================================================
@@ -3249,6 +3488,8 @@ function renderTabs(){
   document.querySelectorAll(".view").forEach(v => {
     v.classList.toggle("on", v.id === "view-" + activeTab);
   });
+  // a hidden preview has no size, so it can only be fitted once it is shown
+  if(activeTab === "board") fitBoard(document.getElementById("board-preview"));
 }
 
 function setTab(tab){
@@ -3502,8 +3743,7 @@ function renderEstimator(){
   box.querySelectorAll("[data-est]").forEach(btn => {
     btn.onclick = () => {
       const key = btn.dataset.est;
-      const min = key === "breakMinutes" || key === "estimateTeams" ? 0 : 1;
-      cfg()[key] = Math.max(min, (Number(cfg()[key]) || 0) + Number(btn.dataset.step));
+      cfg()[key] = clampConfig(key, cfg()[key] + Number(btn.dataset.step));
       save();
       renderEstimator();
     };
@@ -3524,13 +3764,12 @@ function renderEstimator(){
     renderEstimator();
   };
 
-  [["est-match", "matchMinutes", 1], ["est-break", "breakMinutes", 0],
-   ["est-teams-input", "estimateTeams", 0]].forEach(([id, key, min]) => {
+  [["est-match", "matchMinutes"], ["est-break", "breakMinutes"],
+   ["est-teams-input", "estimateTeams"]].forEach(([id, key]) => {
     const input = document.getElementById(id);
     if(!input) return;
     input.onchange = () => {
-      const v = Number(input.value);
-      cfg()[key] = Number.isFinite(v) ? Math.max(min, Math.floor(v)) : DEFAULT_CONFIG[key];
+      cfg()[key] = clampConfig(key, input.value);
       save();
       renderEstimator();
     };
@@ -3585,6 +3824,7 @@ function renderBoardTab(){
       boardCfg().refreshSec = Number(btn.dataset.val);
       save();
       renderBoardTab();
+      pushToBoard();
     };
   });
 
@@ -3592,15 +3832,15 @@ function renderBoardTab(){
   document.getElementById("board-status").textContent = open
     ? tr("board.isOpen") : tr("board.isClosed");
 
-  document.getElementById("board-preview").innerHTML = boardMarkup();
+  const preview = document.getElementById("board-preview");
+  preview.innerHTML = boardMarkup();
+  fitBoard(preview);
 }
 
 /* ---------- Tímy ---------- */
 
 function renderTeams(){
   const list = document.getElementById("team-list");
-  const hint = document.getElementById("teams-hint");
-  const drawBtn = document.getElementById("btn-draw");
 
   // Once the draw is done the roster is frozen: adding or renaming a team
   // would no longer match the schedule and the results already recorded.
@@ -3650,11 +3890,9 @@ function renderTeams(){
         }
         if(next === team.name) return;
         team.name = next;
-        save();
-        render();
+        afterRosterEdit();
       };
       input.onchange = commit;
-      input.onblur = commit;
     });
 
     list.querySelectorAll(".player-input").forEach(input => {
@@ -3668,14 +3906,31 @@ function renderTeams(){
           name: input.value.trim()
         };
         team.players = players;
-        save();
-        renderTeams();
+        input.closest("li").classList.toggle("needs-players", !teamComplete(team));
+        afterRosterEdit();
       };
       input.onchange = commit;
-      input.onblur = commit;
     });
   }
+  renderTeamStatus();
+}
 
+/**
+ * Save an edited name and refresh everything that shows it, except the list
+ * itself: rebuilding that would take the cursor away from the next field.
+ */
+function afterRosterEdit(){
+  save();
+  renderTeamStatus();
+  renderResults();
+  renderBoardTab();
+  pushToBoard();
+}
+
+/** Draw button and the line above it. */
+function renderTeamStatus(){
+  const hint = document.getElementById("teams-hint");
+  const drawBtn = document.getElementById("btn-draw");
   const n = state.teams.length;
   const info = modeInfo();
   const minTeams = info.groups && mode() !== "single-group"
@@ -3687,7 +3942,7 @@ function renderTeams(){
   drawBtn.textContent = state.drawn ? tr("teams.redraw") : tr("teams.draw");
 
   if(n < minTeams){
-    hint.textContent = tr("teams.needMore", {mode: modeName(), n: minTeams, have: n});
+    hint.textContent = tr("teams.needMore", {mode: modeName(), n: plural(minTeams, "team"), have: n});
     return;
   }
 
@@ -3706,7 +3961,7 @@ function renderTeams(){
     const sizes = letters.map((_, i) => Math.floor(n / letters.length) + (i < n % letters.length ? 1 : 0));
     parts.push(tr("teams.summaryGroups", {list: letters.map((g, i) => g + ": " + sizes[i]).join(", ")}));
   }
-  if(info.swiss) parts.push(tr("teams.summaryRounds", {n: swissRoundCount()}));
+  if(info.swiss) parts.push(plural(swissRoundCount(), "round"));
 
   parts.push(tr("teams.summaryEst", {time: formatDuration(est.minutes)}));
   hint.textContent = parts.join(" · ") + ". "
@@ -3717,6 +3972,10 @@ function renderTeams(){
 
 function renderGroups(){
   const box = document.getElementById("groups-body");
+  const swiss = mode() === "swiss";
+  document.getElementById("groups-eyebrow").textContent = tr(swiss ? "groups.eyebrowSwiss" : "groups.eyebrow");
+  document.getElementById("groups-title").textContent = tr(swiss ? "groups.titleSwiss"
+    : mode() === "single-group" ? "groups.titleSingle" : "groups.title");
   if(!state.drawn){
     box.innerHTML = '<div class="empty">' + esc(tr("groups.notDrawn")) + '</div>';
     return;
@@ -3734,14 +3993,14 @@ function renderGroups(){
       ${state.bracket ? tr("groups.rebuildBracket") : tr("groups.buildBracket")}
     </button>`;
   }else if(info.swiss){
-    const played = swissRoundsPlayed();
-    const total = swissRoundCount();
-    action = played >= total
+    // rounds draw themselves; the button is only for a save that stopped short
+    action = swissComplete()
       ? `<span class="progress">${tr("groups.allRoundsPlayed")}</span>`
-      : `<button class="btn ${swissRoundFinished() ? "solid" : ""}" id="btn-swiss"
-                 ${swissRoundFinished() ? "" : "disabled"}>
-           ${tr("groups.drawRound", {n: played + 1})}
-         </button>`;
+      : swissRoundsPlayed() >= swissRoundCount()
+        ? `<span class="progress">${tr("groups.lastRound")}</span>`
+        : swissRoundFinished()
+          ? `<button class="btn solid" id="btn-swiss">${tr("groups.drawRound", {n: swissRoundsPlayed() + 1})}</button>`
+          : `<span class="progress">${tr("groups.autoDraw")}</span>`;
   }
 
   html.push(`
@@ -3753,6 +4012,7 @@ function renderGroups(){
       <span style="flex:1"></span>
       ${action}
     </div>
+    ${bracketOutdated() ? `<p class="locked-note outdated">${tr("bracket.outdated")}</p>` : ""}
   `);
 
   if(info.swiss){
@@ -3828,7 +4088,7 @@ function groupTableMarkup(rows, title, tag){
 
 function swissStandingsMarkup(){
   return groupTableMarkup(standings(null), tr("groups.standings"),
-    tr("groups.roundsOf", {a: swissRoundsPlayed(), b: swissRoundCount()}));
+    tr("groups.roundOf", {a: swissRoundsPlayed(), b: swissRoundCount()}));
 }
 
 function swissScheduleMarkup(){
@@ -3901,7 +4161,7 @@ function matchRow(m){
     : bye
       ? `<span class="score pending">${tr("match.free")}</span>`
       : `<span class="score pending">${tr("match.record")}</span>`
-        + (cfg().tables > 1 ? `<span class="draw-tag">${tr("match.tableShort", {n: matchTable(m)})}</span>` : "");
+        + (cfg().tables > 1 && matchTable(m) ? `<span class="draw-tag">${tr("match.tableShort", {n: matchTable(m)})}</span>` : "");
   const score = `<span class="score-cell">${inner}</span>`;
 
   // a Swiss walkover has nobody on the other side
@@ -3950,6 +4210,7 @@ function renderBracket(){
     <div class="toolbar">
       <span class="progress">${tr("bracket.info", {size: br.size, teams: plural(state.teams.length, "team"), byes: plural(br.size - state.teams.length, "bye")})}</span>
     </div>
+    ${bracketOutdated() ? `<p class="locked-note outdated">${tr("bracket.outdated")}</p>` : ""}
     ${br.double ? `<h2 class="section" style="font-size:17px">${tr("bracket.upper")}</h2>` : ""}
     <div class="bracket">${cols}</div>
 
@@ -3967,7 +4228,7 @@ function renderBracket(){
       <div style="max-width:340px">${bracketNode(br.grandFinal, true)}</div>
     ` : ""}
 
-    ${br.third ? `
+    ${br.third && !neverPlayed(br.third) ? `
       <hr class="rule">
       <h2 class="section" style="font-size:17px">${tr("bracket.third")}</h2>
       <div style="max-width:340px">${bracketNode(br.third, false)}</div>
@@ -4005,10 +4266,12 @@ function bracketNode(m, isFinal){
   };
 
   const cap = m.done
-    ? tr("bracket.blowsPair", {a: m.blowsA, b: m.blowsB})
+    ? (tracksBlows() ? tr("bracket.blowsPair", {a: m.blowsA, b: m.blowsB}) : tr("bracket.edit"))
     : bye ? tr("bracket.byeAdvance")
+    : neverPlayed(m) && !m.a && !m.b ? tr("bracket.noMatch")
     : !ready ? tr("bracket.waitingPrev")
-    : tr("bracket.recordAt", {n: matchTable(m)});
+    : matchTable(m) ? tr("bracket.recordAt", {n: matchTable(m)})
+    : tr("bracket.record");
 
   return `
     <button class="bnode ${isFinal ? "final" : ""} ${ready ? "" : "bye"}"
@@ -4026,13 +4289,15 @@ function bracketNode(m, isFinal){
 function overallStats(){
   const rows = state.teams.map(t => ({
     id:t.id, name:t.name, group:t.group,
-    played:0, wins:0, draws:0, losses:0,
+    played:0, wins:0, draws:0, losses:0, byes:0,
     cupsFor:0, cupsAgainst:0, blowsFor:0, blowsAgainst:0
   }));
   const byId = {};
   rows.forEach(r => { byId[r.id] = r; });
 
   allMatches().forEach(m => {
+    // a Swiss walkover counts as a win, exactly as in the standings
+    if(m.bye && m.stage === "swiss" && byId[m.a]){ byId[m.a].wins++; byId[m.a].byes++; }
     if(!m.done) return;
     const A = byId[m.a], B = byId[m.b];
     if(!A || !B) return;
@@ -4055,6 +4320,12 @@ function overallStats(){
     x.name.localeCompare(y.name, "sk")
   );
   return rows;
+}
+
+/** Team statistics in final order once there is a winner, by points before. */
+function rankedStats(){
+  const ranking = finalRanking();
+  return ranking.length ? ranking.map(r => r.s) : overallStats();
 }
 
 /**
@@ -4122,7 +4393,9 @@ function unassigned(m, side){
 /** Sort key that puts matches in the order they will actually be played. */
 function queueRank(m){
   if(m.stage === "group" || m.stage === "swiss") return m.round;
-  if(m.stage === "bracket") return m.round === "third" ? 9000 : 1000 + m.round * 2;
+  if(m.stage === "bracket") return 1000 + 2 * (m.round === "third"
+    ? state.bracket.rounds.length - 1.5            // just before the final
+    : m.round);
   if(m.stage === "losers") return 1001 + m.round * 2;
   if(m.stage === "grand") return 9500;
   return 5000;
@@ -4132,28 +4405,15 @@ function queueRank(m){
 function matchQueue(){
   return allMatches()
     .filter(m => !m.done && !m.bye && m.a && m.b)
-    .sort((x, y) => queueRank(x) - queueRank(y) || matchTable(x) - matchTable(y));
+    .sort((x, y) => queueRank(x) - queueRank(y));
 }
 
-/**
- * What is on each table right now: the soonest matches that can genuinely run
- * side by side. A team already playing is skipped rather than shown twice, and
- * matches are dealt to whichever table is free so none of them sits idle.
- */
+/** What is on each table right now, see assignTables(). */
 function nowPlaying(){
-  const tables = Math.max(1, Math.min(8, cfg().tables));
-  const busy = new Set();
-  const taken = [];
-
-  matchQueue().forEach(m => {
-    if(taken.length >= tables) return;
-    if(busy.has(m.a) || busy.has(m.b)) return;   // that team is already at a table
-    busy.add(m.a);
-    busy.add(m.b);
-    taken.push({ table: taken.length + 1, match: m });
-  });
-
-  return taken;
+  return allMatches()
+    .filter(m => !m.done && m.table)
+    .map(m => ({ table: m.table, match: m }))
+    .sort((x, y) => x.table - y.table);
 }
 
 function upcoming(count){
@@ -4165,8 +4425,8 @@ function playedMatches(){
   return allMatches().filter(m => m.done);
 }
 
-/** Champion id the podium animation last played for, so it does not replay on every render. */
-let celebratedFor = null;
+/** Podium (team ids) the animation last played for, so it does not replay on every render. */
+let celebratedFor = "";
 
 /** Podium for the top three, plus falling confetti. Read-only view of the results. */
 function podiumMarkup(ranking, animate){
@@ -4268,8 +4528,7 @@ function unattributedNote(kind){
   });
   if(missing === 0) return "";
   return `<p class="note">${tr("results.unattributed", {
-    n: plural(missing, scoring ? "cup" : "blow"),
-    verb: missing === 1 ? tr("results.unattributedOne") : tr("results.unattributedMany")
+    n: plural(missing, scoring ? "cup" : "blow")
   })}</p>`;
 }
 
@@ -4280,7 +4539,6 @@ function playerPodiumMarkup(kind, animate){
     .filter(r => (scoring ? r.cups : r.blows) > 0);
   if(rows.length < 3) return "";
 
-  const value = r => scoring ? r.cups : r.blows;
   const unit = r => scoring ? plural(r.cups, "cup") : plural(r.blows, "blow");
 
   const place = (row, spot, delay) => `
@@ -4298,7 +4556,7 @@ function playerPodiumMarkup(kind, animate){
       <div class="podium-head">
         <div class="lbl">${scoring ? tr("podium.topScorer") : tr("results.blowKing")}</div>
         <div class="who">${esc(rows[0].name)}</div>
-        <p class="note" style="margin:8px 0 0">${value(rows[0])} ${scoring ? tr("podium.cupsHit") : tr("podium.blowsMade")} · ${esc(rows[0].teamName)}</p>
+        <p class="note" style="margin:8px 0 0">${unit(rows[0])} · ${esc(rows[0].teamName)}</p>
       </div>
       <div class="podium">
         ${place(rows[1], 2, 0.15)}
@@ -4312,6 +4570,10 @@ function playerPodiumMarkup(kind, animate){
 
 /** Final standings across the whole tournament, ordered by how far each team got. */
 function finalTableMarkup(ranking){
+  const blows = tracksBlows();
+  const byes = ranking.some(r => r.s.byes);
+  const note = !state.bracket ? "results.finalNoteTable"
+    : state.bracket.double ? "results.finalNoteDouble" : "results.finalNote";
   return `
     <h2 class="section" style="font-size:17px">${tr("results.finalTable")}</h2>
     <div class="scroller">
@@ -4320,13 +4582,14 @@ function finalTableMarkup(ranking){
           <tr>
             <th>${tr("col.rank")}</th><th>${tr("col.team")}</th><th>${tr("col.group")}</th><th>${tr("col.ended")}</th>
             <th>${tr("col.played")}</th><th>${tr("col.wins")}</th><th>${tr("col.draws")}</th><th>${tr("col.losses")}</th>
-            <th>${tr("col.cups")}</th><th>${tr("col.diff")}</th><th>${tr("col.blows")}</th><th>${tr("col.points")}</th>
+            ${byes ? `<th>${tr("col.free")}</th>` : ""}
+            <th>${tr("col.cups")}</th><th>${tr("col.diff")}</th>${blows ? `<th>${tr("col.blows")}</th>` : ""}<th>${tr("col.points")}</th>
           </tr>
         </thead>
         <tbody>
           ${ranking.map(r => `
             <tr class="${r.rank === 1 ? "top1" : ""}">
-              <td class="rank-medal">${r.rank}.</td>
+              <td class="rank-medal">${r.rankLabel}</td>
               <td>${esc(r.name)}</td>
               <td>${r.group || "—"}</td>
               <td>${esc(r.exitLabel)}</td>
@@ -4334,16 +4597,17 @@ function finalTableMarkup(ranking){
               <td>${r.s.wins}</td>
               <td>${r.s.draws}</td>
               <td>${r.s.losses}</td>
+              ${byes ? `<td>${r.s.byes}</td>` : ""}
               <td>${r.s.cupsFor}:${r.s.cupsAgainst}</td>
               <td>${r.s.diff > 0 ? "+" : ""}${r.s.diff}</td>
-              <td>${r.s.blowsFor}</td>
+              ${blows ? `<td>${r.s.blowsFor}</td>` : ""}
               <td class="pts">${r.s.points}</td>
             </tr>
           `).join("")}
         </tbody>
       </table>
     </div>
-    <p class="note">${tr("results.finalNote")}</p>
+    <p class="note">${tr(note)}</p>
   `;
 }
 
@@ -4365,10 +4629,14 @@ function renderResults(){
   const stats = overallStats();
   const ranking = finalRanking();
   const champ = champion();
-  const animate = !!champ && celebratedFor !== champ;
+  const podiumIds = champ ? ranking.slice(0, 3).map(r => r.id).join() : "";
+  const animate = !!champ && celebratedFor !== podiumIds;
+  const blows = tracksBlows();
+  const byes = stats.some(r => r.byes);
 
   box.innerHTML = `
     ${ranking.length >= 3 ? podiumMarkup(ranking, animate) : ""}
+    ${champ && thirdPlacePending() ? `<p class="locked-note outdated">${tr("results.thirdPending")}</p>` : ""}
     ${champ && tracksScorers() ? playerPodiumMarkup("scorers", animate) : ""}
     ${champ && tracksBlowKing() ? playerPodiumMarkup("blowers", animate) : ""}
     ${ceremonyAvailable() ? `
@@ -4408,8 +4676,10 @@ function renderResults(){
           <tr>
             <th>${tr("col.team")}</th><th>${tr("col.group")}</th><th>${tr("col.played")}</th>
             <th>${tr("col.wins")}</th><th>${tr("col.draws")}</th><th>${tr("col.losses")}</th>
-            <th>${tr("col.cups")}</th><th>${tr("col.diff")}</th><th>${tr("col.blowsFor")}</th>
-            <th>${tr("col.blowsAgainst")}</th><th>${tr("col.points")}</th>
+            ${byes ? `<th>${tr("col.free")}</th>` : ""}
+            <th>${tr("col.cups")}</th><th>${tr("col.diff")}</th>
+            ${blows ? `<th>${tr("col.blowsFor")}</th><th>${tr("col.blowsAgainst")}</th>` : ""}
+            <th>${tr("col.points")}</th>
           </tr>
         </thead>
         <tbody>
@@ -4421,10 +4691,10 @@ function renderResults(){
               <td>${r.wins}</td>
               <td>${r.draws}</td>
               <td>${r.losses}</td>
+              ${byes ? `<td>${r.byes}</td>` : ""}
               <td>${r.cupsFor}:${r.cupsAgainst}</td>
               <td>${r.diff > 0 ? "+" : ""}${r.diff}</td>
-              <td>${r.blowsFor}</td>
-              <td>${r.blowsAgainst}</td>
+              ${blows ? `<td>${r.blowsFor}</td><td>${r.blowsAgainst}</td>` : ""}
               <td class="pts">${r.points}</td>
             </tr>
           `).join("")}
@@ -4445,18 +4715,18 @@ function renderResults(){
               <tr>
                 <th>${tr("col.phase")}</th><th>${tr("col.table")}</th><th>${tr("col.teamA")}</th>
                 <th>${tr("col.teamB")}</th><th>${tr("col.cups")}</th>
-                <th>${tr("modal.blows")}</th><th>${tr("col.winner")}</th>
+                ${blows ? `<th>${tr("modal.blows")}</th>` : ""}<th>${tr("col.winner")}</th>
               </tr>
             </thead>
             <tbody>
               ${played.map(m => `
                 <tr>
                   <td class="phase">${esc(matchLabel(m))}</td>
-                  <td class="n">${matchTable(m)}</td>
+                  <td class="n">${matchTable(m) || "—"}</td>
                   <td>${esc(teamName(m.a) || "—")}</td>
                   <td>${esc(teamName(m.b) || "—")}</td>
                   <td class="n">${m.cupsA} : ${m.cupsB}</td>
-                  <td class="n">${m.blowsA} : ${m.blowsB}</td>
+                  ${blows ? `<td class="n">${m.blowsA} : ${m.blowsB}</td>` : ""}
                   <td class="w">${isDraw(m) ? tr("results.tie") : esc(teamName(winnerOf(m)) || "—")}</td>
                 </tr>
               `).join("")}
@@ -4466,7 +4736,7 @@ function renderResults(){
     }
   `;
 
-  if(animate) celebratedFor = champ;
+  if(animate) celebratedFor = podiumIds;
 
   const replay = document.getElementById("btn-replay");
   if(replay){
@@ -4508,7 +4778,8 @@ function openModal(id){
   if(!m || !m.a || !m.b) return;
   openMatchId = id;
 
-  document.getElementById("m-ctx").textContent = matchLabel(m) + " · " + tr("col.table") + " " + matchTable(m);
+  document.getElementById("m-ctx").textContent = matchLabel(m)
+    + (matchTable(m) ? " · " + tr("col.table") + " " + matchTable(m) : "");
   document.getElementById("m-name-a").textContent = teamName(m.a);
   document.getElementById("m-name-b").textContent = teamName(m.b);
   document.getElementById("m-cups-a").value = m.done ? m.cupsA : "";
@@ -4522,6 +4793,7 @@ function openModal(id){
     renderBreakdown(m, side, "scorers");
     renderBreakdown(m, side, "blowers");
   });
+  updateBreakdownSums();
 
   const msg = document.getElementById("m-msg");
   msg.classList.add("hint");
@@ -4658,21 +4930,22 @@ function saveModal(){
     }
   }
 
-  m.cupsA = cupsA;
-  m.cupsB = cupsB;
-  m.blowsA = blowsA;
-  m.blowsB = blowsB;
-  if(tracksScorers()){
-    m.scorersA = readSlots("scorers", "a");
-    m.scorersB = readSlots("scorers", "b");
-  }
-  if(tracksBlowKing()){
-    m.blowersA = readSlots("blowers", "a");
-    m.blowersB = readSlots("blowers", "b");
-  }
-  m.done = true;
-
-  afterResultChange(m);
+  const saved = applyResult(m, () => {
+    m.cupsA = cupsA;
+    m.cupsB = cupsB;
+    m.blowsA = blowsA;
+    m.blowsB = blowsB;
+    if(tracksScorers()){
+      m.scorersA = readSlots("scorers", "a");
+      m.scorersB = readSlots("scorers", "b");
+    }
+    if(tracksBlowKing()){
+      m.blowersA = readSlots("blowers", "a");
+      m.blowersB = readSlots("blowers", "b");
+    }
+    m.done = true;
+  });
+  if(!saved) return;
   save();
   closeModal();
   render();
@@ -4687,13 +4960,51 @@ function isKnockout(m){
 function afterResultChange(m){
   if(isKnockout(m)) propagate();
   if(m.stage === "swiss") advanceSwiss();
+  assignTables();
+}
+
+/**
+ * Record, correct or clear a result. `change` edits the match. When that would
+ * wipe results of later rounds the operator is asked first; returns false if
+ * they decline, with everything left as it was.
+ */
+function applyResult(m, change){
+  const before = JSON.stringify(state);
+  const others = playedMatches().filter(x => x !== m).map(x => x.id);
+  const wasDone = m.done;
+  const table = m.table;
+  const rounds = swissRoundsPlayed();
+
+  change(m);
+  if(!m.done && table){
+    // a cleared match goes back to its table, ahead of whatever replaced it
+    allMatches().forEach(x => {
+      const clash = x.table === table || [x.a, x.b].some(id => id === m.a || id === m.b);
+      if(x !== m && !x.done && clash) x.table = null;
+    });
+    m.table = table;
+  }
+  afterResultChange(m);
+
+  const lost = others.filter(id => !(findMatch(id) || {}).done).length;
+  if(lost > 0 && !confirm(tr("act.cascade", {n: lost}))){
+    state = JSON.parse(before);
+    return false;
+  }
+
+  if(m.stage === "swiss" && m.done && swissRoundsPlayed() === rounds){
+    redrawSwissRound(m);
+    assignTables();
+  }
+  state.finishedAt = !champion() ? null
+    : wasDone ? state.finishedAt || null : Date.now();
+  return true;
 }
 
 function clearModal(){
   const m = findMatch(openMatchId);
   if(!m) return closeModal();
-  clearResult(m);
-  afterResultChange(m);
+  if(!applyResult(m, clearResult)) return;
   save();
   closeModal();
   render();
@@ -4726,6 +5037,38 @@ function boardMatchLine(m, table){
   `;
 }
 
+/** The knockout round being played right now, for each bracket in play. */
+function boardBracketStages(){
+  const br = state.bracket;
+  const current = rounds => {
+    const open = rounds.findIndex(rnd => rnd.some(m => !m.done && !neverPlayed(m)));
+    return open === -1 ? rounds.length - 1 : open;
+  };
+  const r = current(br.rounds);
+  const total = br.rounds.length;
+
+  if(!br.double){
+    const stages = [{ title: roundTitle(r, total), matches: br.rounds[r] }];
+    if(r === total - 1 && br.third && !neverPlayed(br.third)){
+      stages.push({ title: tr("bracket.third"), matches: [br.third] });
+    }
+    return stages;
+  }
+  const gf = br.grandFinal;
+  if(gf.a && gf.b) return [{ title: tr("bracket.grand"), matches: [gf] }];
+  const l = current(br.losers);
+  return [
+    { title: tr("bracket.upper") + " · " + roundTitle(r, total), matches: br.rounds[r] },
+    { title: tr("round.lowerNth", {n: l + 1}), matches: br.losers[l].filter(m => m.a || m.b || !neverPlayed(m)) }
+  ];
+}
+
+/** Minutes since the draw, up to the last result; null when unknown. */
+function elapsedMinutes(){
+  const end = state.finishedAt || (champion() ? null : Date.now());
+  return state.startedAt && end ? Math.round((end - state.startedAt) / 60000) : null;
+}
+
 function boardPanel(key){
   if(!boardPanelEnabled(key)) return "";
   const wrap = (title, inner, cls) =>
@@ -4737,14 +5080,14 @@ function boardPanel(key){
   if(key === "now"){
     const live = nowPlaying();
     return wrap(tr("board.p.now"), live.length
-      ? live.map(x => boardMatchLine(x.match, x.table)).join("")
+      ? `<div class="bd-live-matches">${live.map(x => boardMatchLine(x.match, x.table)).join("")}</div>`
       : `<p class="bd-empty">${champion() ? tr("board.finished") : tr("board.nothingReady")}</p>`,
       "bd-wide");
   }
 
   if(key === "next"){
-    const tables = Math.max(1, Math.min(8, cfg().tables));
-    const list = upcoming(Math.max(2, tables * 2));
+    const tables = tableCount();
+    const list = upcoming(Math.max(2, Math.min(6, tables * 2)));
     return wrap(tr("board.next"), list.length
       ? list.map(m => boardMatchLine(m, null)).join("")
       : `<p class="bd-empty">${tr("board.nothingQueued")}</p>`);
@@ -4754,7 +5097,7 @@ function boardPanel(key){
     const letters = groupLetters();
     const tables = letters.length
       ? letters.map(g => ({ title: tr("groups.group", {g: g}), rows: standings(g) }))
-      : [{ title: tr("groups.standings"), rows: standings(null) }];
+      : [{ title: tr("groups.standings"), rows: modeInfo().swiss ? standings(null) : overallStats() }];
     return wrap(tr("board.tableHead"), `
       <div class="bd-tables">
         ${tables.map(t => `
@@ -4778,18 +5121,16 @@ function boardPanel(key){
   }
 
   if(key === "bracket"){
-    const br = state.bracket;
-    const rounds = br.rounds.filter(rnd => rnd.some(m => m.a || m.b));
-    const last = rounds[rounds.length - 1] || [];
-    return wrap(roundTitle(br.rounds.length - 1, br.rounds.length),
-      last.map(m => `
+    const line = m => `
         <div class="bd-match">
           <div class="bd-teams">
             <span class="bd-team ${m.done && winnerOf(m) === m.a ? "win" : ""}">${esc(teamName(m.a) || "—")}</span>
-            <span class="bd-vs">${m.done ? m.cupsA + ":" + m.cupsB : "vs"}</span>
-            <span class="bd-team ${m.done && winnerOf(m) === m.b ? "win" : ""}">${esc(teamName(m.b) || "—")}</span>
+            <span class="bd-vs">${m.done ? m.cupsA + ":" + m.cupsB : m.bye ? "·" : "vs"}</span>
+            <span class="bd-team ${m.done && winnerOf(m) === m.b ? "win" : ""}">${esc(teamName(m.b) || (m.bye ? tr("board.byeSlot") : "—"))}</span>
           </div>
-        </div>`).join(""));
+        </div>`;
+    return wrap(tr("board.p.bracket"), boardBracketStages().map(stage =>
+      `<h3 class="bd-sub">${esc(stage.title)}</h3>${stage.matches.map(line).join("")}`).join(""));
   }
 
   if(key === "scorer" || key === "blower"){
@@ -4809,11 +5150,9 @@ function boardPanel(key){
 
   if(key === "timer"){
     const est = state.teams.length >= 2 ? estimateTournament(cfg(), state.teams.length) : null;
-    const started = state.startedAt;
-    const elapsed = started ? Math.round((Date.now() - started) / 60000) : null;
+    const elapsed = elapsedMinutes();
     let delta = "";
     if(est && elapsed !== null){
-      const prog = groupProgress();
       const doneAll = allMatches().filter(m => m.done).length;
       const share = est.matches ? doneAll / est.matches : 0;
       const expected = Math.round(est.minutes * share);
@@ -4822,7 +5161,6 @@ function boardPanel(key){
         ? tr("board.onSchedule")
         : (diff > 0 ? tr("board.behind", {t: formatDuration(diff)})
                     : tr("board.ahead", {t: formatDuration(-diff)}));
-      void prog;
     }
     const d = new Date();
     const p = n => String(n).padStart(2, "0");
@@ -4830,7 +5168,7 @@ function boardPanel(key){
       <div class="bd-clock">
         <div class="bd-clock-main">${p(d.getHours())}:${p(d.getMinutes())}</div>
         <div class="bd-clock-rows">
-          <span><b>${elapsed === null ? "—" : formatDuration(elapsed)}</b> ${tr("board.sinceStart")}</span>
+          <span><b>${elapsed === null ? "—" : formatDuration(elapsed)}</b> ${tr(state.finishedAt ? "board.totalTime" : "board.sinceStart")}</span>
           ${est ? `<span><b>${formatDuration(est.minutes)}</b> ${tr("board.estTotal")}</span>` : ""}
           ${delta ? `<span class="bd-delta">${esc(delta)}</span>` : ""}
         </div>
@@ -4865,7 +5203,7 @@ function boardMarkup(){
         ? `<div class="bd-champ"><span class="bd-champ-lbl">${tr("board.champ")}</span>
              <span class="bd-champ-name">${esc(teamName(champ))}</span></div>`
         : `<div class="bd-prog">${tr("board.progress", {done: playedMatches().length,
-             total: allMatches().filter(m => !m.bye).length})}</div>`}
+             total: matchesToPlay().length})}</div>`}
     </header>
     <div class="bd-grid">${panels}</div>
     <footer class="bd-foot">
@@ -4912,20 +5250,45 @@ function openBoard(){
 function pushToBoard(){
   if(!boardWindow || boardWindow.closed) return;
   try{
-    boardWindow.postMessage({ type:"beerpong-state", state: JSON.parse(JSON.stringify(state)) }, "*");
+    boardWindow.postMessage({ type:"beerpong-state", lang: LANG, state: JSON.parse(JSON.stringify(state)) }, messageTarget());
   }catch(e){ /* the board will fall back to its own refresh */ }
 }
 
+/** Windows opened from disk have no usable origin to check against. */
+function messageTarget(){ return location.protocol === "file:" ? "*" : location.origin; }
+function trustedMessage(e, type){
+  return !!e.data && e.data.type === type
+    && (location.protocol === "file:" || e.origin === location.origin);
+}
+
 /** Board-side: adopt a tournament handed over by the main window. */
-function adoptState(incoming){
-  if(!incoming || !Array.isArray(incoming.teams)) return;
-  incoming.config = Object.assign({}, DEFAULT_CONFIG, incoming.config || {});
-  state = incoming;
+function adoptState(incoming, lang){
+  const next = normalizeState(incoming);
+  if(!next) return;
+  state = next;
+  if(lang === "sk" || lang === "en") LANG = lang;
   renderBoard();
 }
 
 function renderBoard(){
-  document.getElementById("board-root").innerHTML = boardMarkup();
+  const root = document.getElementById("board-root");
+  document.documentElement.lang = LANG;
+  root.innerHTML = boardMarkup();
+  fitBoard(root);
+  scheduleBoardRefresh();
+}
+
+/** Shrink the panels until everything fits — nobody can scroll a TV. */
+function fitBoard(root){
+  const grid = root.querySelector(".bd-grid");
+  if(!grid || !grid.clientHeight) return;
+  const panels = [...grid.children];
+  const overflows = () => grid.scrollHeight > grid.clientHeight + 1
+    || panels.some(p => p.scrollWidth > p.clientWidth + 1);
+  for(let zoom = 100; zoom >= 40; zoom -= 5){
+    grid.style.zoom = zoom / 100;
+    if(!overflows()) return;
+  }
 }
 
 /** Board-side bootstrap: render, then keep itself current. */
@@ -4933,28 +5296,45 @@ function startBoardWindow(){
   document.body.classList.add("board-mode");
   document.getElementById("board-root").hidden = false;
   renderBoard();
+  greetMainWindow();
 
   // 1) instant: the main window hands over state on every save
   window.addEventListener("message", e => {
-    if(e.data && e.data.type === "beerpong-state") adoptState(e.data.state);
+    if(trustedMessage(e, "beerpong-state")) adoptState(e.data.state, e.data.lang);
   });
 
   // 2) instant: another tab of the same origin wrote to storage
   window.addEventListener("storage", e => {
-    if(e.key === STORAGE_KEY) reloadBoardFromStorage();
+    if(e.key === STORAGE_KEY || e.key === LANG_KEY) reloadBoardFromStorage();
   });
 
-  // 3) safety net: re-read on a timer, so the board can never go stale
-  const every = Math.max(3, Number(boardCfg().refreshSec) || 15) * 1000;
-  boardTimer = setInterval(() => {
+  window.addEventListener("resize", renderBoard);
+}
+
+/**
+ * 3) safety net: re-read on a timer, so the board can never go stale and the
+ * clock keeps ticking. Every render restarts it, so a new interval applies at
+ * once.
+ */
+function scheduleBoardRefresh(){
+  clearTimeout(boardTimer);
+  const seconds = Math.max(3, Number(boardCfg().refreshSec) || 15);
+  boardTimer = setTimeout(() => {
     reloadBoardFromStorage();
-    renderBoard();                 // keeps the clock ticking even with no changes
-  }, every);
+    greetMainWindow();
+  }, seconds * 1000);
+}
+
+/** Let the main window find the board again after it was reloaded. */
+function greetMainWindow(){
+  try{
+    if(window.opener) window.opener.postMessage({ type:"beerpong-board" }, messageTarget());
+  }catch(e){ /* main window is gone; storage still feeds the board */ }
 }
 
 function reloadBoardFromStorage(){
   const fresh = loadState();
-  if(fresh) state = fresh;
+  if(fresh){ state = fresh; LANG = readLang(); }
   renderBoard();
 }
 
@@ -4981,7 +5361,7 @@ function ceremonyCategories(){
       title: tr("cer.titleTeams"),
       rows: teams.slice(0, 3).map(r => ({
         name: r.name,
-        meta: r.s ? `${r.s.wins}V ${r.s.draws}R ${r.s.losses}P · ${r.s.points} b.` : ""
+        meta: tr("podium.stats", {w: r.s.wins, d: r.s.draws, l: r.s.losses, p: r.s.points})
       })),
       full: teams.map(r => ({ name: r.name, value: r.exitLabel }))
     });
@@ -5039,6 +5419,7 @@ function ceremonyAvailable(){
 }
 
 function openCeremony(){
+  if(thirdPlacePending() && !confirm(tr("act.ceremonyThird"))) return;
   cerSteps = buildCeremonySteps();
   cerIndex = 0;
   document.getElementById("ceremony").hidden = false;
@@ -5225,9 +5606,9 @@ function exportMatchesCsv(){
     tr("col.teamB"), tr("csv.cupsB"), tr("csv.blowsB"), tr("csv.winner"), tr("csv.playedQ")
   ]];
   allMatches().forEach(m => {
-    if(!m.a && !m.b) return;
+    if((!m.a && !m.b) || (m.round === "third" && neverPlayed(m))) return;
     rows.push([
-      matchLabel(m), matchTable(m),
+      matchLabel(m), matchTable(m) || "",
       teamName(m.a) || "", m.done ? m.cupsA : "", m.done ? m.blowsA : "",
       teamName(m.b) || "", m.done ? m.cupsB : "", m.done ? m.blowsB : "",
       isDraw(m) ? tr("results.tie") : (teamName(winnerOf(m)) || ""),
@@ -5243,9 +5624,12 @@ function exportStatsCsv(){
     tr("csv.draws"), tr("csv.losses"), tr("csv.cupsFor"), tr("csv.cupsAgainst"), tr("csv.diff"),
     tr("csv.blowsFor"), tr("csv.blowsAgainst"), tr("csv.points")
   ]];
-  overallStats().forEach((r, i) => {
+  const stats = rankedStats();
+  const byes = stats.some(r => r.byes);
+  if(byes) rows[0].splice(7, 0, tr("col.free"));
+  stats.forEach((r, i) => {
     rows.push([
-      i + 1, r.name, r.group || "", r.played, r.wins, r.draws, r.losses,
+      i + 1, r.name, r.group || "", r.played, r.wins, r.draws, r.losses, ...(byes ? [r.byes] : []),
       r.cupsFor, r.cupsAgainst, r.diff, r.blowsFor, r.blowsAgainst, r.points
     ]);
   });
@@ -5258,6 +5642,7 @@ function exportStatsCsv(){
  */
 function buildPlainText(){
   const L = [];
+  const blowsPair = m => tracksBlows() ? "  " + tr("txt.blows", {a: m.blowsA, b: m.blowsB}) : "";
   const pad = (s, n) => String(s).length >= n ? String(s) : String(s) + " ".repeat(n - String(s).length);
   const rule = ch => L.push(ch.repeat(46));
   const d = new Date();
@@ -5271,7 +5656,7 @@ function buildPlainText(){
   L.push(tr("txt.format", {mode: modeName(), tables: plural(cfg().tables, "table")}));
   if(state.teams.length >= 2){
     const est = estimateTournament(cfg(), state.teams.length);
-    L.push(tr("txt.estimate", {time: formatDuration(est.minutes), matches: est.matches, rounds: est.rounds}));
+    L.push(tr("txt.estimate", {time: formatDuration(est.minutes), matches: plural(est.matches, "match"), rounds: plural(est.rounds, "round")}));
   }
   L.push("");
 
@@ -5310,8 +5695,7 @@ function buildPlainText(){
           }
           const line = "    " + pad(teamName(m.a), 18) + " vs " + pad(teamName(m.b), 18);
           L.push(m.done
-            ? line + " " + m.cupsA + ":" + m.cupsB + (isDraw(m) ? " " + tr("txt.tie") : "")
-              + "  " + tr("txt.blows", {a: m.blowsA, b: m.blowsB})
+            ? line + " " + m.cupsA + ":" + m.cupsB + (isDraw(m) ? " " + tr("txt.tie") : "") + blowsPair(m)
             : line + " ____");
         });
       });
@@ -5322,12 +5706,13 @@ function buildPlainText(){
         + "   " + tr("txt.pointsNote"));
       L.push("    " + pad(tr("txt.hTeam"), 18) + pad(tr("col.played"), 3) + pad(tr("col.wins"), 3)
         + pad(tr("col.draws"), 3) + pad(tr("col.losses"), 3)
-        + pad(tr("txt.hCups"), 10) + pad("+/-", 6) + pad(tr("txt.hBlows"), 8) + tr("col.points"));
+        + pad(tr("txt.hCups"), 10) + pad("+/-", 6)
+        + (tracksBlows() ? pad(tr("txt.hBlows"), 8) : "") + tr("col.points"));
       rows.forEach((r, i) => {
         L.push("  " + (i + 1) + "." + " " + pad(r.name, 18) + pad(r.played, 3) + pad(r.wins, 3)
           + pad(r.draws, 3) + pad(r.losses, 3)
           + pad(r.cupsFor + ":" + r.cupsAgainst, 10) + pad((r.diff > 0 ? "+" : "") + r.diff, 6)
-          + pad(r.blowsFor, 8) + r.points);
+          + (tracksBlows() ? pad(r.blowsFor, 8) : "") + r.points);
       });
       L.push("");
     });
@@ -5341,9 +5726,10 @@ function buildPlainText(){
       const a = teamName(m.a) || "—";
       const b = teamName(m.b) || "—";
       if(m.bye) return "    " + pad(a === "—" ? b : a, 18) + " " + tr("txt.byeAdvance");
+      if(neverPlayed(m) && !m.a && !m.b) return "    " + tr("bracket.noMatch");
       const line = "    " + pad(a, 18) + " vs " + pad(b, 18);
       return m.done
-        ? line + " " + m.cupsA + ":" + m.cupsB + "  " + tr("txt.blows", {a: m.blowsA, b: m.blowsB})
+        ? line + " " + m.cupsA + ":" + m.cupsB + blowsPair(m)
         : line + " ____";
     };
 
@@ -5369,7 +5755,7 @@ function buildPlainText(){
       L.push(line1(br.grandFinal));
     }
 
-    if(br.third){
+    if(br.third && !neverPlayed(br.third)){
       L.push(tr("txt.third"));
       L.push(line1(br.third));
     }
@@ -5411,11 +5797,11 @@ function buildPlainText(){
 
     const ranking = finalRanking();
     L.push(tr("txt.finalTable"));
-    L.push("    " + pad(tr("txt.hTeam"), 18) + pad(tr("txt.hEnded"), 14) + pad(tr("col.played"), 3)
+    L.push("       " + pad(tr("txt.hTeam"), 18) + pad(tr("txt.hEnded"), 14) + pad(tr("col.played"), 3)
       + pad(tr("col.wins"), 3) + pad(tr("col.draws"), 3) + pad(tr("col.losses"), 3)
       + pad(tr("txt.hCups"), 10) + pad("+/-", 6) + tr("col.points"));
     ranking.forEach(r => {
-      L.push(pad("  " + r.rank + ".", 5) + pad(r.name, 18) + pad(r.exitLabel, 14)
+      L.push(pad("  " + r.rankLabel, 7) + pad(r.name, 18) + pad(r.exitLabel, 14)
         + pad(r.s.played, 3) + pad(r.s.wins, 3) + pad(r.s.draws, 3) + pad(r.s.losses, 3)
         + pad(r.s.cupsFor + ":" + r.s.cupsAgainst, 10)
         + pad((r.s.diff > 0 ? "+" : "") + r.s.diff, 6) + r.s.points);
@@ -5462,7 +5848,8 @@ function exportPlayersCsv(){
   topScorers().forEach((r, i) => {
     rows.push([
       i + 1, r.name, r.teamName, r.matches, r.cups,
-      r.matches ? (r.cups / r.matches).toFixed(1) : "", r.blows
+      // Slovak Excel would read "2.5" as a date
+      r.matches ? (r.cups / r.matches).toFixed(1).replace(".", LANG === "sk" ? "," : ".") : "", r.blows
     ]);
   });
   download(tr("file.players") + "_" + stamp() + ".csv", csvFrom(rows), "text/csv");
@@ -5483,13 +5870,25 @@ function handleImport(file){
     try{
       const parsed = JSON.parse(String(reader.result));
       const incoming = parsed && parsed.state ? parsed.state : parsed;
-      if(!incoming || !Array.isArray(incoming.teams)) throw new Error("bad shape");
+      const next = normalizeState(incoming);
+      if(!next) throw new Error("bad shape");
       if(!confirm(tr("act.importConfirm"))) return;
-      state = Object.assign(emptyState(), incoming);
-      if(state.bracket) propagate();
-      save();
-      activeTab = "teams";
-      render();
+
+      // save only once the new tournament has proved it can be drawn
+      const previous = state, previousTab = activeTab;
+      try{
+        state = next;
+        if(state.bracket) propagate();
+        if(state.drawn) assignTables();
+        activeTab = state.activeTab = "teams";
+        render();
+        save();
+      }catch(e){
+        state = previous;
+        activeTab = previousTab;
+        render();
+        throw e;
+      }
     }catch(e){
       alert(tr("act.importFailed"));
     }
@@ -5633,7 +6032,7 @@ document.getElementById("cer-prev").onclick = () => ceremonyGo(-1);
 document.getElementById("cer-close").onclick = closeCeremony;
 document.getElementById("cer-sound").onclick = () => {
   cerSound = !cerSound;
-  document.getElementById("cer-sound").textContent = cerSound ? "Zvuk: zap" : "Zvuk: vyp";
+  document.getElementById("cer-sound").textContent = cerSound ? tr("cer.sound") : tr("cer.soundOff");
 };
 
 document.querySelectorAll("[data-step]").forEach(btn => {
@@ -5641,7 +6040,11 @@ document.querySelectorAll("[data-step]").forEach(btn => {
     const input = document.getElementById(btn.dataset.target);
     const current = Number(input.value) || 0;
     input.value = Math.max(0, current + Number(btn.dataset.step));
+    updateBreakdownSums();
   };
+});
+["m-cups-a", "m-cups-b", "m-blows-a", "m-blows-b"].forEach(id => {
+  document.getElementById(id).oninput = updateBreakdownSums;
 });
 
 document.getElementById("import-file").addEventListener("change", e => {
@@ -5664,10 +6067,15 @@ if(isBoardWindow()){
   document.querySelector(".wrap").hidden = true;
   startBoardWindow();
 }else{
+  if(state.drawn && assignTables()) save();
   render();
   showRestoredFlag(!!restoredState && restoredState.teams.length > 0);
-  window.addEventListener("beforeunload", () => {
-    if(boardWindow && !boardWindow.closed) boardWindow.close();
+  // the board outlives a reload of this window and reports back in
+  window.addEventListener("message", e => {
+    if(!trustedMessage(e, "beerpong-board") || !e.source) return;
+    const isNew = boardWindow !== e.source;
+    boardWindow = e.source;
+    if(isNew){ renderBoardTab(); pushToBoard(); }
   });
 }
 </script>
