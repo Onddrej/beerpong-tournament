@@ -1,6 +1,7 @@
 "use strict";
 /* The whole thing on one machine: the site plus the database behind the same
-   kind of REST endpoint Supabase has. node server.js [port] */
+   kind of REST endpoint Supabase has. node server.js [port]
+   With BEERPONG_LIVE=1 the page talks to the real database in online-config.js. */
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -23,7 +24,7 @@ openDatabase().then(({ rpc }) => {
         .catch(e => send(400, "application/json", JSON.stringify({ message: e.message, code: "P0001" }))));
       return;
     }
-    if(url.pathname === "/online-config.js"){
+    if(url.pathname === "/online-config.js" && !process.env.BEERPONG_LIVE){
       return send(200, "text/javascript", 'window.BEERPONG_API = { url: location.origin, key: "local" };');
     }
     const file = path.join(ROOT, url.pathname === "/" ? "index.html" : path.normalize(url.pathname));

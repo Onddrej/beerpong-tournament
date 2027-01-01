@@ -3,7 +3,8 @@ the host, two teams, a teammate and a spectator.
 
     python tests/e2e_online.py [folder for screenshots] [tournament | cases | formats]
 
-Needs Playwright for Python and `npm install` in tests/db."""
+Needs Playwright for Python and `npm install` in tests/db. BEERPONG_LIVE=1 runs it
+against the real database, which allows 10 new tournaments an hour (formats makes 5)."""
 import json, re, subprocess, sys, pathlib
 from playwright.sync_api import sync_playwright, expect
 

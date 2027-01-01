@@ -31,14 +31,14 @@ Nové súbory pridajú sieť, lobby a hráčsku stránku. Server je sada SQL fun
 `bp_host_remove(p_code, p_key, p_team)`. Chyby: `not_found bad_key closed full name_taken bad_input conflict rate`.
 
 ## Úlohy
-- [ ] **1. Databáza.** Testy: priamy prístup `anon` zamietnutý; cudzí kľúč zamietnutý; plný a zamknutý turnaj
+- [x] **1. Databáza.** Testy: priamy prístup `anon` zamietnutý; cudzí kľúč zamietnutý; plný a zamknutý turnaj
   neprijme tím; rovnaký názov bez ohľadu na veľkosť písmen; výsledok len od tímu v zápase; potvrdený zápas maže
   návrhy; stará verzia hosta vráti `conflict`; limit vytvárania; expirovaný turnaj `not_found`.
-- [ ] **2. QR kód.** Test: vytvorené kódy prečíta nezávislý dekodér.
-- [ ] **3. Host.** Háčiky v `index.html`, lobby, odkaz na správu, potvrdzovanie, tabuľa s QR kódom.
-- [ ] **4. Hráč.** Vstup, prihláška, lobby, môj tím, zápasy, tabuľky, pavúk, zápis, koniec.
-- [ ] **5. Celý priebeh** v prehliadači: 2 hráči, host, divák, rozdielne výsledky, výpadok siete. README.
-- [ ] **6. Nasadenie** až po súhlase používateľa: Supabase projekt, kľúč do `online-config.js`, merge do `main`.
+- [x] **2. QR kód.** Test: vytvorené kódy prečíta nezávislý dekodér.
+- [x] **3. Host.** Háčiky v `index.html`, lobby, odkaz na správu, potvrdzovanie, tabuľa s QR kódom.
+- [x] **4. Hráč.** Vstup, prihláška, lobby, môj tím, zápasy, tabuľky, pavúk, zápis, koniec.
+- [x] **5. Celý priebeh** v prehliadači: 2 hráči, host, divák, rozdielne výsledky, výpadok siete. README.
+- [x] **6. Nasadenie** až po súhlase používateľa: Supabase projekt, kľúč do `online-config.js`, merge do `main`.
 
 ## Review Focus
 1. Host bez siete zapíše výsledok → po pripojení sa odošle, nič sa nestratí.
