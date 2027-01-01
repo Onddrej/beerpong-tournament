@@ -148,6 +148,9 @@ def run(pw):
         for(let i = 0; i < 500; i++){ if(nowPlaying().some(({match: m}) => m.a + m.b === x + y || m.a + m.b === y + x)) return; startTournament(); }
         throw new Error("never met"); }""" % tuple(p.evaluate(
             "Object.values(JSON.parse(localStorage.getItem('beerpong-join-v1')))[0].me.team") for p in (a, b)))
+    # the phones may still show the previous draw, where Modrí play somebody else
+    for p in (a, b):
+        p.wait_for_function("id => !!findMatch(id)", arg=host.evaluate("matchQueue()[0].id"))
     for p in (a, b):
         expect(p.locator(".now.live")).to_contain_text("Modrí proti" if p is a else "proti Modrí")
     for p, mine, theirs in ((a, 10, 7), (b, 8, 10)):
