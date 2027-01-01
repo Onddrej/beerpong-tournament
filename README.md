@@ -2,17 +2,29 @@
 
 Jednosúborová appka na vedenie beerpongového turnaja — od nastavenia formátu cez zápis výsledkov až po stupienok víťazov. Päť formátov, 1 až 8 stolov a odhad, dokedy to potrvá.
 
-Celá appka je jeden HTML súbor. Žiadny build, žiadny server, žiadne závislosti — stačí ho otvoriť v prehliadači.
+Na vedenie turnaja na jednom zariadení stačí súbor `index.html`: žiadny build, žiadny server, žiadne závislosti. Ostatné súbory pridávajú **online hostovanie**, pri ktorom sa hráči prihlásia cez QR kód a turnaj sledujú na mobile.
 
 **Vyskúšaj online:** <https://onddrej.github.io/beerpong-tournament/>
 
 ## Rýchly štart
 
-Najrýchlejšie je otvoriť [online verziu](https://onddrej.github.io/beerpong-tournament/) — beží na GitHub Pages a aktualizuje sa sama po každom pushi na `main`. Turnaj sa ukladá len v tvojom prehliadači, takže každý, kto odkaz otvorí, začína s vlastným prázdnym turnajom.
+Najrýchlejšie je otvoriť [online verziu](https://onddrej.github.io/beerpong-tournament/) — beží na GitHub Pages a aktualizuje sa sama po každom pushi na `main`. Turnaj sa ukladá len v tvojom prehliadači (ak ho nehostuješ online), takže každý, kto odkaz otvorí, začína s vlastným prázdnym turnajom.
 
 Alebo stiahni `index.html` a otvor ho dvojklikom. To je všetko.
 
 Funguje aj offline a aj na mobile, takže sa dá obsluhovať priamo pri stole.
+
+## Online hostovanie
+
+Na karte *Nastavenie* zvoľ **Hostovať online** a klikni *Otvoriť lobby*. Netreba účet.
+
+1. **Lobby.** Ukáže sa QR kód a šesťznakový kód turnaja, dá sa pustiť aj na TV. Hráči ho naskenujú a prihlásia tím (názov a dvaja hráči), alebo turnaj len sledujú, celý či jeden tím. Tímy môžeš pridávať a upravovať aj ty.
+2. **Rozlosovanie** zamkne registráciu. Každý tím potom na mobile vidí, koľký je na rade, proti komu, pri ktorom stole a približne o koľko minút.
+3. **Výsledky** pošle z mobilu ktorýkoľvek z dvoch tímov, aj so strelcami oboch strán. Platia, až keď ich potvrdíš. Ak tímy pošlú rôzne verzie, vyberieš tú správnu. Posielanie sa dá pri zakladaní vypnúť a zapisovať môžeš vždy aj sám.
+
+Spoluhráč sa k tímu pridá cez tlačidlo *Zdieľať QR kód*. **Odkaz na správu** si ulož: otvoríš ním turnaj na inom zariadení. Kto ho má, môže turnaj meniť.
+
+Keď hostiteľovi vypadne internet, zapisuje ďalej a zmeny sa odošlú po obnovení spojenia. Mená vidí každý, kto má odkaz na turnaj; po 30 dňoch sa turnaj zmaže.
 
 ## Jazyk
 
@@ -146,9 +158,12 @@ Súbor, ktorý nie je platnou zálohou, appka odmietne a rozohraný turnaj nech�
 
 ## Technické poznámky
 
-- Vanilla HTML, CSS a JavaScript v jednom súbore. Žiadny framework.
+- Vanilla HTML, CSS a JavaScript, žiadny framework. Celý lokálny turnaj je v `index.html`; `online.js` (hostiteľ), `play.js` (mobil hráča), `online-i18n.js`, `online.css` a `qr.js` pridávajú hostovanie. Bez nich alebo s prázdnym `online-config.js` sa hostovanie neponúka.
+- Online dáta sú v Supabase. Tabuľky nie sú z internetu prístupné, dá sa volať len niekoľko funkcií `bp_*`, ktoré overia tajný kľúč hostiteľa alebo tímu (`supabase/migrations/`). Kľúč v `online-config.js` je verejný.
 - Stav turnaja žije v jednom objekte a serializuje sa do `localStorage` pod kľúčom `beerpong-turnaj-v1`.
 - Remízy, body a finálne poradie sa **dopočítavajú** zo zapísaných pohárov — neukladajú sa zvlášť. Formát uložených dát je preto spätne kompatibilný.
 - Turnaje uložené pred pridaním formátov nemajú `config`; pri načítaní sa doplní na pôvodné správanie (skupiny + pavúk, 2 skupiny, 2 stoly), takže fungujú ďalej bez zásahu.
 - Minimalistický čiernobiely dizajn, responzívny, s podporou `prefers-reduced-motion`.
-- Logiku turnaja overujú testy bez závislostí (stačí Node.js 20+): `node --test tests/logic.test.js`.
+- Testy (Node.js 20+), logika bez závislostí: `node --test tests/logic.test.js tests/online.test.js`.
+- Databáza a prehliadač: `npm install` a `npm test` v `tests/db`, potom `python tests/e2e_online.py` (treba Playwright).
+- Všetko naraz na vlastnom počítači, aj s databázou: `node tests/db/server.js` a otvor <http://localhost:8765>.

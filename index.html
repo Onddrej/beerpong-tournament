@@ -1315,6 +1315,7 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
   .wrap{padding:0;max-width:none}
 }
 </style>
+<link rel="stylesheet" href="online.css">
 </head>
 <body>
 <div class="wrap">
@@ -1324,6 +1325,7 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
       <h1>Beerpong</h1>
     </div>
     <div class="masthead-actions">
+      <span class="online-flag" id="online-flag" hidden></span>
       <span class="saveflag" id="save-flag"></span>
       <div id="lang-switch" role="group" aria-label="Language">
         <button data-lang="sk" aria-pressed="true">SK</button>
@@ -1342,6 +1344,8 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
     <button role="tab" data-tab="board" aria-selected="false">Tabuľa</button>
   </nav>
 
+  <div id="online-pending"></div>
+
   <!-- ============ NASTAVENIE (landing) ============ -->
   <section class="view on" id="view-setup">
     <div class="hero">
@@ -1349,6 +1353,8 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
       <h2 class="hero-title" data-i18n="setup.title">Nastav si turnaj</h2>
       <p class="hero-lead" data-i18n="setup.lead">Vyber formát, počet stolov a odhadni si, dokedy to potrvá.</p>
     </div>
+
+    <div id="online-setup"></div>
 
     <h3 class="setup-h" data-i18n="setup.formatHead">Formát turnaja</h3>
     <div class="mode-grid" id="mode-grid"></div>
@@ -1363,7 +1369,7 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
     <div class="estimator" id="estimator"></div>
 
     <div class="toolbar" style="margin-top:30px">
-      <button class="btn solid" id="btn-setup-next" data-i18n="setup.next">Pokračovať na tímy</button>
+      <button class="btn solid" id="btn-setup-next">Pokračovať na tímy</button>
     </div>
   </section>
 
@@ -1371,6 +1377,8 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
   <section class="view" id="view-teams">
     <p class="eyebrow" data-i18n="teams.eyebrow">Krok 1</p>
     <h2 class="section" data-i18n="teams.title">Prihlásené tímy</h2>
+
+    <div id="online-lobby"></div>
 
     <form id="team-form" autocomplete="off">
       <div class="team-form">
@@ -1438,6 +1446,9 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
 
 <!-- ============ TABUĽA — samostatné okno ============ -->
 <div id="board-root" hidden></div>
+
+<!-- ============ STRÁNKA HRÁČA (online turnaj, ?t=KÓD) ============ -->
+<div id="player-root" class="ol" hidden></div>
 
 <!-- ============ MODAL: zápis výsledku ============ -->
 <div class="overlay" id="overlay">
@@ -1523,8 +1534,20 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
 
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 
+<!-- Online hosting. Optional: without these files the app runs as before, offline. -->
+<script src="online-config.js"></script>
+<script src="online-i18n.js"></script>
+<script src="qr.js"></script>
+<script src="online.js"></script>
+<script src="play.js"></script>
+
 <script>
 "use strict";
+
+/** Online hosting, or null when index.html is used on its own. */
+const Online = window.BeerpongOnline || null;
+/** This window is a player's phone: it shows somebody else's tournament and saves nothing. */
+function isPlayerPage(){ return !!Online && Online.isPlayerPage(); }
 
 /* =========================================================================
    STAV
@@ -2138,6 +2161,13 @@ const I18N = {
   }
 };
 
+if(window.BEERPONG_I18N){
+  ["sk", "en"].forEach(l => {
+    Object.assign(I18N[l].pl, window.BEERPONG_I18N[l].pl);
+    Object.assign(I18N[l], window.BEERPONG_I18N[l], { pl: I18N[l].pl });
+  });
+}
+
 function readLang(){
   try{ return localStorage.getItem(LANG_KEY) === "en" ? "en" : "sk"; }
   catch(e){ return "sk"; }
@@ -2184,6 +2214,7 @@ function setLang(next){
   document.documentElement.lang = next;
   applyStaticText();
   if(isBoardWindow()){ renderBoard(); }
+  else if(isPlayerPage()){ Online.renderPlayer(); }
   else{
     render();
     if(ceremonyOpen()){ cerSteps = buildCeremonySteps(); renderCeremony(); }
@@ -2280,7 +2311,7 @@ function tracksBlowKing(){ return usesPlayers() && tracksBlows() && !!cfg().trac
 
 const PLAYERS_PER_TEAM = 2;
 
-const restoredState = loadState();
+const restoredState = isPlayerPage() ? null : loadState();
 let state = restoredState || emptyState();
 const TABS = ["setup", "teams", "groups", "bracket", "results", "board"];
 
@@ -2310,6 +2341,7 @@ function validTeam(t){
 
 function validMatch(m){
   return !!m && isSafeId(m.id)
+    && (m.group == null || ["A", "B", "C", "D"].indexOf(m.group) !== -1)
     && (Number.isFinite(m.round) || m.round === "third" || m.round === "grand")
     && [m.a, m.b].every(v => v == null || isSafeId(v))
     && [m.cupsA, m.cupsB, m.blowsA, m.blowsB, m.table]
@@ -2363,7 +2395,7 @@ let saveFlagTimer = null;
  * Reopening the file restores teams, schedule and results automatically.
  */
 function save(){
-  if(isBoardWindow()) return;      // the board only ever reads
+  if(isBoardWindow() || isPlayerPage()) return;      // these only ever read
   const flag = document.getElementById("save-flag");
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -2381,6 +2413,7 @@ function save(){
       flag.classList.add("flash");
     }
   }
+  if(Online) Online.changed();
 }
 
 /** Header note shown right after opening the file. */
@@ -3182,6 +3215,7 @@ function champion(){
   }
 
   if(!state.drawn) return null;
+  if(modeInfo().bracket) return null;          // groups are over, the bracket is yet to come
   const pending = state.groupMatches.filter(m => !m.done && !m.bye).length;
   if(pending > 0) return null;
   if(mode() === "swiss" && !swissComplete()) return null;
@@ -3333,6 +3367,7 @@ function assignTables(){
   matchQueue().forEach(m => {
     if(m.table || free.size === 0 || !available(m)) return;
     m.table = Math.min(...free);
+    m.since = Date.now();                // lets phones estimate when the table frees up
     seat(m);
     changed = true;
   });
@@ -3446,13 +3481,14 @@ function render(){
   renderBracket();
   renderResults();
   renderBoardTab();
+  if(Online) Online.render();
   pushToBoard();          // keep the second screen in step with every change
 }
 
 /** Tab labels follow the mode — "Skupiny" makes no sense in a Swiss event. */
 function tabLabel(tab){
   if(tab === "setup") return tr("tab.setup");
-  if(tab === "teams") return tr("tab.teams");
+  if(tab === "teams") return tr(Online && Online.active() && !state.drawn ? "tab.lobby" : "tab.teams");
   if(tab === "results") return tr("tab.results");
   if(tab === "board") return tr("tab.board");
   if(tab === "groups"){
@@ -3512,6 +3548,8 @@ function rememberTab(){
 function setupLocked(){ return !!state.drawn; }
 
 function renderSetup(){
+  document.getElementById("btn-setup-next").textContent =
+    tr(Online && Online.wanted() ? "on.openLobby" : "setup.next");
   renderModeCards();
   renderOptions();
   renderEstimator();
@@ -3890,7 +3928,7 @@ function renderTeams(){
         }
         if(next === team.name) return;
         team.name = next;
-        afterRosterEdit();
+        afterRosterEdit(team);
       };
       input.onchange = commit;
     });
@@ -3907,7 +3945,7 @@ function renderTeams(){
         };
         team.players = players;
         input.closest("li").classList.toggle("needs-players", !teamComplete(team));
-        afterRosterEdit();
+        afterRosterEdit(team);
       };
       input.onchange = commit;
     });
@@ -3919,8 +3957,9 @@ function renderTeams(){
  * Save an edited name and refresh everything that shows it, except the list
  * itself: rebuilding that would take the cursor away from the next field.
  */
-function afterRosterEdit(){
+function afterRosterEdit(team){
   save();
+  if(Online) Online.teamEdited(team);
   renderTeamStatus();
   renderResults();
   renderBoardTab();
@@ -4773,10 +4812,13 @@ function wireMatchButtons(root){
   });
 }
 
-function openModal(id){
-  const m = findMatch(id);
+/** `draft` pre-fills an unrecorded match, e.g. with a result sent by a team. */
+function openModal(id, draft){
+  let m = findMatch(id);
   if(!m || !m.a || !m.b) return;
   openMatchId = id;
+  const recorded = m.done;
+  if(draft && !m.done) m = Object.assign({}, m, draft, { done: true });
 
   document.getElementById("m-ctx").textContent = matchLabel(m)
     + (matchTable(m) ? " · " + tr("col.table") + " " + matchTable(m) : "");
@@ -4800,7 +4842,7 @@ function openModal(id){
   msg.textContent = isKnockout(m)
     ? tr("modal.hintKnockout")
     : tr("modal.hintTie");
-  document.getElementById("m-clear").style.display = m.done ? "" : "none";
+  document.getElementById("m-clear").style.display = recorded ? "" : "none";
 
   document.getElementById("overlay").classList.add("on");
   setTimeout(() => document.getElementById("m-cups-a").focus(), 40);
@@ -4887,65 +4929,63 @@ function readNum(id){
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
 }
 
-function saveModal(){
-  const m = findMatch(openMatchId);
-  if(!m) return closeModal();
-
-  const cupsA = readNum("m-cups-a");
-  const cupsB = readNum("m-cups-b");
-  const msg = document.getElementById("m-msg");
-
-  if(cupsA === null || cupsB === null){
-    msg.classList.remove("hint");
-    msg.textContent = tr("modal.needCups");
-    return;
-  }
+/** Why a result cannot be recorded, in words, or null when it is fine. */
+function resultProblem(m, r){
+  if(r.cupsA === null || r.cupsB === null) return tr("modal.needCups");
   // A knockout match has to produce someone to advance, so no draws there.
-  if(cupsA === cupsB && isKnockout(m)){
-    msg.classList.remove("hint");
-    msg.textContent = tr("modal.noTie");
-    return;
-  }
-
-  const blowsA = tracksBlows() ? (readNum("m-blows-a") || 0) : 0;
-  const blowsB = tracksBlows() ? (readNum("m-blows-b") || 0) : 0;
+  if(r.cupsA === r.cupsB && isKnockout(m)) return tr("modal.noTie");
 
   // Players cannot account for more than the team actually managed.
   const check = [];
   if(tracksScorers()){
-    check.push(["scorers", "a", cupsA, "cup"], ["scorers", "b", cupsB, "cup"]);
+    check.push([r.scorersA, m.a, r.cupsA, "cup"], [r.scorersB, m.b, r.cupsB, "cup"]);
   }
   if(tracksBlowKing()){
-    check.push(["blowers", "a", blowsA, "blow"], ["blowers", "b", blowsB, "blow"]);
+    check.push([r.blowersA, m.a, r.blowsA, "blow"], [r.blowersB, m.b, r.blowsB, "blow"]);
   }
-  for(const [kind, side, total, noun] of check){
-    const named = readSlots(kind, side).reduce((s, v) => s + v, 0);
+  for(const [slots, team, total, noun] of check){
+    const named = (slots || []).reduce((s, v) => s + v, 0);
     if(named > total){
-      msg.classList.remove("hint");
-      msg.textContent = tr("modal.tooMany", {
-        team: teamName(side === "a" ? m.a : m.b), named: named,
+      return tr("modal.tooMany", {
+        team: teamName(team), named: named,
         noun: pluralWord(named, noun), total: total, diff: named - total
       });
-      return;
     }
   }
+  return null;
+}
 
-  const saved = applyResult(m, () => {
-    m.cupsA = cupsA;
-    m.cupsB = cupsB;
-    m.blowsA = blowsA;
-    m.blowsB = blowsB;
-    if(tracksScorers()){
-      m.scorersA = readSlots("scorers", "a");
-      m.scorersB = readSlots("scorers", "b");
-    }
-    if(tracksBlowKing()){
-      m.blowersA = readSlots("blowers", "a");
-      m.blowersB = readSlots("blowers", "b");
-    }
+/** Record `r` on a match; false if the operator backs out of a cascade. */
+function recordResult(m, r){
+  return applyResult(m, () => {
+    m.cupsA = r.cupsA;
+    m.cupsB = r.cupsB;
+    m.blowsA = tracksBlows() ? r.blowsA : 0;
+    m.blowsB = tracksBlows() ? r.blowsB : 0;
+    if(tracksScorers()){ m.scorersA = r.scorersA; m.scorersB = r.scorersB; }
+    if(tracksBlowKing()){ m.blowersA = r.blowersA; m.blowersB = r.blowersB; }
     m.done = true;
   });
-  if(!saved) return;
+}
+
+function saveModal(){
+  const m = findMatch(openMatchId);
+  if(!m) return closeModal();
+
+  const r = {
+    cupsA: readNum("m-cups-a"), cupsB: readNum("m-cups-b"),
+    blowsA: readNum("m-blows-a") || 0, blowsB: readNum("m-blows-b") || 0,
+    scorersA: readSlots("scorers", "a"), scorersB: readSlots("scorers", "b"),
+    blowersA: readSlots("blowers", "a"), blowersB: readSlots("blowers", "b")
+  };
+  const problem = resultProblem(m, r);
+  if(problem){
+    const msg = document.getElementById("m-msg");
+    msg.classList.remove("hint");
+    msg.textContent = problem;
+    return;
+  }
+  if(!recordResult(m, r)) return;
   save();
   closeModal();
   render();
@@ -5180,6 +5220,8 @@ function boardPanel(key){
 
 function boardMarkup(){
   if(!state.drawn){
+    const lobby = Online && Online.boardLobby();
+    if(lobby) return lobby;
     return `<div class="bd-idle">
       <p class="bd-idle-lbl">${tr("board.idleLbl")}</p>
       <h1 class="bd-idle-title">${tr("board.idleTitle")}</h1>
@@ -5881,14 +5923,19 @@ function handleImport(file){
         if(state.bracket) propagate();
         if(state.drawn) assignTables();
         activeTab = state.activeTab = "teams";
+        if(Online) Online.pause();
         render();
         save();
       }catch(e){
+        if(Online) Online.resume();
         state = previous;
         activeTab = previousTab;
         render();
         throw e;
       }
+      // the loaded teams are not the ones signed up online
+      if(Online) Online.detach();
+      render();
     }catch(e){
       alert(tr("act.importFailed"));
     }
@@ -5915,7 +5962,12 @@ function onBuildBracket(){
 }
 
 function onDraw(){
+  if(Online && Online.active() && !state.drawn){ Online.draw(); return; }
   if(state.drawn && !confirm(tr("act.redrawConfirm"))) return;
+  startTournament();
+}
+
+function startTournament(){
   drawGroups();
   save();
   render();
@@ -5929,7 +5981,8 @@ function onAdvanceSwiss(){
 }
 
 function onReset(){
-  if(!confirm(tr("act.resetConfirm"))) return;
+  if(!confirm(tr(Online && Online.active() ? "on.resetConfirm" : "act.resetConfirm"))) return;
+  if(Online) Online.detach();
   const keep = Object.assign({}, cfg());     // keep the format the user set up
   state = emptyState();
   state.config = keep;
@@ -5946,7 +5999,10 @@ document.querySelectorAll("nav.tabs button").forEach(btn => {
   btn.onclick = () => { if(!btn.disabled) setTab(btn.dataset.tab); };
 });
 
-document.getElementById("btn-setup-next").onclick = () => setTab("teams");
+document.getElementById("btn-setup-next").onclick = () => {
+  if(Online && Online.wanted() && !Online.active()) Online.create();
+  else setTab("teams");
+};
 document.getElementById("btn-open-board").onclick = () => { openBoard(); renderBoardTab(); };
 
 document.getElementById("team-form").addEventListener("submit", e => {
@@ -5971,7 +6027,8 @@ document.getElementById("team-form").addEventListener("submit", e => {
     p1.value = ""; p2.value = "";
   }
 
-  state.teams.push(team);
+  if(Online && Online.active()) Online.addTeam(team);
+  else state.teams.push(team);
   input.value = "";
   input.focus();
   save();
@@ -5984,6 +6041,12 @@ document.getElementById("team-list").addEventListener("click", e => {
   const id = btn.dataset.remove;
   const victim = teamById(id);
   if(state.drawn && !confirm(tr("teams.deleteConfirm", {name: victim ? victim.name : ""}))) return;
+  if(Online && Online.active()) Online.removeTeam(id);
+  else removeTeam(id);
+});
+
+/** Drop a team; once drawn, that also cancels the draw. */
+function removeTeam(id){
   state.teams = state.teams.filter(x => x.id !== id);
   if(state.drawn){
     state.teams.forEach(x => { x.group = null; });
@@ -5994,7 +6057,7 @@ document.getElementById("team-list").addEventListener("click", e => {
   }
   save();
   render();
-});
+}
 
 document.getElementById("btn-draw").onclick = onDraw;
 document.getElementById("btn-reset").onclick = onReset;
@@ -6066,6 +6129,9 @@ renderLangSwitch();
 if(isBoardWindow()){
   document.querySelector(".wrap").hidden = true;
   startBoardWindow();
+}else if(isPlayerPage()){
+  document.querySelector(".wrap").hidden = true;
+  Online.startPlayer();
 }else{
   if(state.drawn && assignTables()) save();
   render();
@@ -6077,6 +6143,7 @@ if(isBoardWindow()){
     boardWindow = e.source;
     if(isNew){ renderBoardTab(); pushToBoard(); }
   });
+  if(Online) Online.start();
 }
 </script>
 </body>
