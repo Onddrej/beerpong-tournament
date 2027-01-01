@@ -71,6 +71,7 @@ test("every host function refuses a wrong key", async () => {
   await fails(D.rpc("bp_host_get", { p_code: t.code, p_key: "x" }), "bad_key");
   await fails(D.rpc("bp_host_team", { p_code: t.code, p_key: "x", p_team: null, p_name: "X", p_players: [] }), "bad_key");
   await fails(D.rpc("bp_host_remove", { p_code: t.code, p_key: "x", p_team: "t1" }), "bad_key");
+  await fails(D.rpc("bp_host_close", { p_code: t.code, p_key: "x" }), "bad_key");
 });
 
 test("results come only from a team in the match, while it is unrecorded", async () => {
@@ -131,7 +132,8 @@ test("polling without a change is tiny; a team joining does not outdate the host
 });
 
 test("size limits", async () => {
-  await fails(create({ p_state: { x: "a".repeat(300001) } }), "bad_input");
+  await create({ p_state: { x: "a".repeat(600000) } });
+  await fails(create({ p_state: { x: "a".repeat(1000001) } }), "bad_input");
   await fails(create({ p_state: [] }), "bad_input");
   await fails(create({ p_max: 65 }), "bad_input");
   await fails(create({ p_teams: Array(5).fill({ name: "x" }) }), "bad_input");
@@ -151,4 +153,51 @@ test("creating is limited per address", async () => {
   for(let i = 0; i < 10; i++) await from("1.1.1.1");
   await fails(from("1.1.1.1"), "rate");
   await from("2.2.2.2");
+});
+
+test("a result is dropped when the match gets another opponent", async () => {
+  const t = await create();
+  const [a, b, c] = [await join(t, "Alfa"), await join(t, "Beta"), await join(t, "Gama")];
+  const s = await push(t, playing(a, b));
+  await submit(t, a);
+  await fails(submit(t, a, { p_result: { ...R, a: a.team, b: c.team } }), "closed");
+  const same = await push({ ...t, state_rev: s.state_rev }, { ...playing(a, b), note: 1 });
+  const subs = () => D.rpc("bp_host_get", { p_code: t.code, p_key: t.key }).then(x => x.subs);
+  assert.deepEqual((await subs()).map(x => [x.a, x.b]), [[a.team, b.team]]);
+  await push({ ...t, state_rev: same.state_rev }, playing(a, c));
+  assert.deepEqual(await subs(), []);
+});
+
+test("a repeated sign-up returns the same team, even after the draw", async () => {
+  const t = await create();
+  const token = "0123456789abcdef".repeat(2);
+  const args = { p_code: t.code, p_name: "Alfa", p_players: ["A", "B"], p_token: token };
+  const first = await D.rpc("bp_join", args);
+  assert.equal(first.token, token);
+  await D.rpc("bp_host_lock", { p_code: t.code, p_key: t.key });
+  assert.deepEqual(await D.rpc("bp_join", args), first);
+  await fails(D.rpc("bp_join", { ...args, p_token: "f".repeat(32) }), "closed");
+  await fails(D.rpc("bp_join", { ...args, p_token: "x" }), "bad_input");
+  assert.equal((await D.rpc("bp_get", { p_code: t.code })).teams.length, 1);
+});
+
+test("names nobody can see are refused, emoji survive", async () => {
+  const t = await create();
+  for(const n of ["\u200B", "\u200D \uFE0F", "\u3164", "\u202E\u2066"]) await fails(join(t, n), "bad_input");
+  await join(t, "👨‍👩‍👧 Rodina");
+  await fails(join(t, "Ro\u200Bdina".replace("Ro", "👨‍👩‍👧 Ro")), "name_taken");
+  assert.equal((await D.rpc("bp_get", { p_code: t.code })).teams[0].name, "👨‍👩‍👧 Rodina");
+});
+
+test("a closed tournament can only be read", async () => {
+  const t = await create();
+  const [a, b] = [await join(t, "Alfa"), await join(t, "Beta")];
+  await push(t, playing(a, b), { p_open: true });
+  await submit(t, a);
+  await fails(D.rpc("bp_host_close", { p_code: t.code, p_key: "zle" }), "bad_key");
+  await D.rpc("bp_host_close", { p_code: t.code, p_key: t.key });
+  await fails(submit(t, a), "closed");
+  await fails(join(t, "Gama"), "closed");
+  const got = await D.rpc("bp_get", { p_code: t.code, p_team: a.team, p_token: a.token });
+  assert.deepEqual([got.allow, got.open, got.subs], [false, false, []]);
 });

@@ -181,6 +181,9 @@ h2.section{
   color:var(--muted);
   line-height:1;
 }
+/* the button looks small, a finger gets the usual 44px */
+#lang-switch button{position:relative}
+#lang-switch button::after{content:"";position:absolute;inset:-7px 0}
 #lang-switch button + button{border-left:1px solid var(--muted)}
 #lang-switch button:hover{color:var(--ink)}
 #lang-switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
@@ -1372,6 +1375,7 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
 
     <div class="toolbar" style="margin-top:30px">
       <button class="btn solid" id="btn-setup-next">Pokračovať na tímy</button>
+      <button class="btn ghost" id="btn-setup-import" data-i18n="results.import"></button>
     </div>
   </section>
 
@@ -1771,6 +1775,7 @@ const I18N = {
     "modal.hintKnockout": "V pavúku musí byť víťaz — jeden tím musí mať viac pohárov.",
     "modal.hintTie": "Remíza je povolená — stačí zadať rovnaký počet pohárov (1 bod pre oboch).",
     "modal.needCups": "Vyplň trafené poháre pre oba tímy.",
+    "modal.tooHigh": "Najviac sa dá zapísať 99.",
     "modal.noTie": "V pavúku remíza nie je možná — musí byť jasné, kto postupuje.",
     "modal.tooMany": "{team}: hráči majú spolu {named} {noun}, ale tím ich má {total}. Uber {diff}.",
     "modal.split": "{named} z {total} rozdelených",
@@ -2066,6 +2071,7 @@ const I18N = {
     "modal.hintKnockout": "A knockout match needs a winner — one team must have more cups.",
     "modal.hintTie": "A tie is allowed here — just enter the same number of cups (1 point each).",
     "modal.needCups": "Enter the cups sunk for both teams.",
+    "modal.tooHigh": "99 is the most you can record.",
     "modal.noTie": "No ties in the bracket — it has to be clear who goes through.",
     "modal.tooMany": "{team}: the players add up to {named} {noun}, but the team only has {total}. Take {diff} off.",
     "modal.split": "{named} of {total} assigned",
@@ -3554,6 +3560,7 @@ function renderSetup(){
   const opening = !!Online && Online.wanted() && !Online.active();
   // A lobby needs no format: it is chosen once it is clear how many teams came.
   document.getElementById("setup-format").hidden = opening;
+  document.getElementById("btn-setup-import").hidden = state.drawn || !!(Online && Online.active());
   document.getElementById("setup-lead").textContent = tr(opening ? "on.lead" : "setup.lead");
   document.getElementById("btn-setup-next").textContent = tr(
     opening ? "on.openLobby" : Online && Online.active() && !state.drawn ? "on.backToLobby" : "setup.next");
@@ -4940,6 +4947,7 @@ function readNum(id){
 /** Why a result cannot be recorded, in words, or null when it is fine. */
 function resultProblem(m, r){
   if(r.cupsA === null || r.cupsB === null) return tr("modal.needCups");
+  if(Math.max(r.cupsA, r.cupsB, r.blowsA || 0, r.blowsB || 0) > 99) return tr("modal.tooHigh");
   // A knockout match has to produce someone to advance, so no draws there.
   if(r.cupsA === r.cupsB && isKnockout(m)) return tr("modal.noTie");
 
@@ -5623,7 +5631,9 @@ function blip(){
    ========================================================================= */
 
 function csvCell(value){
-  const s = String(value == null ? "" : value);
+  let s = String(value == null ? "" : value);
+  // names come from strangers: a spreadsheet must not run them as a formula
+  if(/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+([.,]\d+)?$/.test(s)) s = "'" + s;
   return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
@@ -5922,7 +5932,11 @@ function handleImport(file){
       const incoming = parsed && parsed.state ? parsed.state : parsed;
       const next = normalizeState(incoming);
       if(!next) throw new Error("bad shape");
-      if(!confirm(tr("act.importConfirm"))) return;
+      // a backup of this very tournament may go on being hosted, any other one cannot
+      const hosting = !!Online && Online.active();
+      const ids = s => s.teams.map(t => t.id).sort().join();
+      const sameTeams = hosting && ids(next) === ids(state);
+      if(!confirm(tr(hosting && !sameTeams ? "on.importConfirm" : "act.importConfirm"))) return;
 
       // save only once the new tournament has proved it can be drawn
       const previous = state, previousTab = activeTab;
@@ -5941,8 +5955,8 @@ function handleImport(file){
         render();
         throw e;
       }
-      // the loaded teams are not the ones signed up online
-      if(Online) Online.detach();
+      if(sameTeams) Online.resync();
+      else if(Online) Online.detach();
       render();
     }catch(e){
       alert(tr("act.importFailed"));
@@ -6007,6 +6021,7 @@ document.querySelectorAll("nav.tabs button").forEach(btn => {
   btn.onclick = () => { if(!btn.disabled) setTab(btn.dataset.tab); };
 });
 
+document.getElementById("btn-setup-import").onclick = triggerImport;
 document.getElementById("btn-format").onclick = () => {
   setTab("setup");
   document.getElementById("setup-format").scrollIntoView();

@@ -1,7 +1,7 @@
 """A hosted tournament from the lobby to the champion, in real browser windows:
 the host, two teams, a teammate and a spectator.
 
-    python tests/e2e_online.py [folder for screenshots] [tournament | cases | formats]
+    python tests/e2e_online.py [folder for screenshots] [tournament | cases | formats | fixes | hosts | large]
 
 Needs Playwright for Python and `npm install` in tests/db. BEERPONG_LIVE=1 runs it
 against the real database, which allows 10 new tournaments an hour (formats makes 5)."""
@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright, expect
 HERE = pathlib.Path(__file__).parent
 SHOTS = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 ONLY = sys.argv[2] if len(sys.argv) > 2 else None
-PARTS = ["tournament", "cases", "formats"]
+PARTS = ["tournament", "cases", "formats", "fixes", "hosts", "large"]
 PORT = 8791 + (PARTS.index(ONLY) if ONLY else 0)
 URL = f"http://localhost:{PORT}/"
 EVIL = '<img src=x onerror="window.pwned=1">'
@@ -317,6 +317,218 @@ def cases(pw):
     browser.close()
 
 
+RECORD = """([id, x, y]) => { const m = id ? findMatch(id) : matchQueue()[0];
+    const ok = recordResult(m, {cupsA:x,cupsB:y,blowsA:0,blowsB:0,scorersA:[0,0],scorersB:[0,0],blowersA:[0,0],blowersB:[0,0]});
+    save(); render(); return ok; }"""
+FINAL = "(() => { const m = state.bracket.rounds[1][0]; return [m.id, m.a, m.b]; })()"
+
+
+def fixes(pw):
+    """Everything the independent check found, one step each."""
+    browser, phone, new, host, lobby = cast(pw)
+    me = lambda p, code: p.evaluate("c => JSON.parse(localStorage.getItem('beerpong-join-v1'))[c].me", code)
+
+    step("a sign-up whose answer is lost can be repeated; no second team, no lock-out")
+    rec = lobby(0, mode="bracket-only", roster="teams", tables=2)
+    code = rec["code"]
+    teams = {}
+    lost = new("lost reply", **phone)
+    seen = []
+    def swallow(route):
+        seen.append(1)
+        if len(seen) == 1:
+            route.fetch(); route.abort()
+        else:
+            route.continue_()
+    lost.route("**/rpc/bp_join", swallow)
+    join(lost, code, "Stratení", [])
+    expect(lost.locator("#p-err")).not_to_be_empty()
+    lost.reload()
+    lost.click("[data-go=join]")
+    lost.fill("#p-name", "Nájdení")
+    lost.click("#player-root form button:not([type=button])")
+    expect(lost.locator("#player-root h1")).to_have_text("Ste v hre")
+    expect(host.locator("#team-list li")).to_have_count(1)
+    expect(host.locator("#team-list input").first).to_have_value("Nájdení")
+    teams[me(lost, code)["team"]] = lost
+
+    step("Back stays in the app and keeps what was typed; the first load heals itself")
+    p = new("back", **phone)
+    p.route("**/rest/**", lambda route: route.abort())
+    p.goto(URL + "?t=" + code)
+    expect(p.locator("[data-go=retry]")).to_be_visible()
+    p.unroute("**/rest/**")
+    expect(p.locator("[data-go=join]")).to_be_visible(timeout=9000)
+    p.click("[data-go=join]")
+    p.fill("#p-name", "Rozpísaní")
+    p.go_back()
+    expect(p.locator("[data-go=join]")).to_be_visible()
+    p.go_forward()
+    assert p.input_value("#p-name") == "Rozpísaní"
+    p.click("#player-root form button:not([type=button])")
+    expect(p.locator("#player-root h1")).to_have_text("Ste v hre")
+    teams[me(p, code)["team"]] = p
+    p.go_back()
+    expect(p.locator("#player-root h1")).to_have_text("Ste v hre")
+
+    step("a broken team link does not sign the phone out; an invisible name is refused")
+    mine = me(p, code)
+    p.goto("about:blank")
+    p.goto(f"{URL}?t={code}#team=tdeadbeef.{'0' * 32}")
+    expect(p.locator("#player-root h1")).to_have_text("Ste v hre")
+    expect(p.locator(".err").first).to_be_visible()
+    assert me(p, code) == mine
+    q = new("third", **phone)
+    join(q, code, "\u200b", [])
+    expect(q.locator("#p-err")).not_to_be_empty()
+    q.fill("#p-name", "Tretí")
+    q.click("#player-root form button:not([type=button])")
+    expect(q.locator("#player-root h1")).to_have_text("Ste v hre")
+    teams[me(q, code)["team"]] = q
+    r = new("fourth", **phone)
+    join(r, code, "Štvrtí", [])
+    expect(r.locator("#player-root h1")).to_have_text("Ste v hre")
+    teams[me(r, code)["team"]] = r
+
+    step("a result is not offered for other opponents than it was sent for")
+    expect(host.locator("#team-list li")).to_have_count(4)
+    host.click("#btn-draw")
+    expect(r.locator(".now")).to_be_visible()
+    semis = host.evaluate("state.bracket.rounds[0].map(m => [m.id, m.a, m.b])")
+    for s in semis:
+        host.evaluate(RECORD, [s[0], 10, 2])
+    final = host.evaluate(FINAL)
+    winner = teams[final[1]]
+    winner.wait_for_function("([id, a, b]) => { const m = findMatch(id); return m && m.a === a && m.b === b; }", arg=final)
+    expect(winner.locator(".now")).to_contain_text(host.evaluate("teamName(%r)" % final[2]))
+    winner.click("[data-result]")
+    winner.click("#p-send")
+    expect(winner.locator("#p-err")).to_contain_text("Zapíš")          # an untouched form
+    fields = winner.locator(".score input")
+    fields.nth(0).fill("10"); fields.nth(1).fill("5")
+    winner.go_back()
+    expect(winner.locator(".now")).to_be_visible()
+    winner.click("[data-result]")
+    assert winner.locator(".score input").nth(0).input_value() == "10"
+    winner.click("#p-send")
+    expect(host.locator(".pend")).to_have_count(1)
+    winner.click("[data-result]")                                      # correcting it while the opponent changes
+    host.evaluate(RECORD, [semis[1][0], 3, 10])
+    assert host.evaluate(FINAL)[2] != final[2]
+    expect(host.locator(".pend")).to_have_count(0)
+    expect(winner.locator(".err").first).to_contain_text("medzitým")
+    expect(winner.locator("[data-result]")).to_be_visible()
+    assert "5" not in winner.inner_text(".now h1")
+    host.wait_for_timeout(4500)
+    assert host.locator(".pend").count() == 0
+
+    step("third place is still played and sent after the final")
+    assert host.evaluate(RECORD, [final[0], 10, 5])
+    third = host.evaluate("[state.bracket.third.id, state.bracket.third.a, state.bracket.third.b]")
+    t3 = teams[third[1]]
+    expect(winner.locator(".now")).to_contain_text("Turnaj sa skončil")
+    t3.click("[data-go=matches]")
+    expect(t3.locator("main h2").first).not_to_contain_text("skončil")
+    t3.click("[data-go=team]")
+    t3.click("[data-result]")
+    t3.locator(".score input").nth(0).fill("10")
+    t3.click("#p-send")
+    host.click("[data-ok]")
+    expect(t3.locator(".now")).to_contain_text("Turnaj sa skončil")
+
+    step("its own backup keeps the hosting, another one ends it and the phones know")
+    backup = host.evaluate("JSON.stringify({state})")
+    load = lambda data: host.set_input_files("#import-file", {"name": "z.json", "mimeType": "application/json", "buffer": data.encode()})
+    host.evaluate("""id => { const m = findMatch(id); m.done = false; m.cupsA = m.cupsB = null; save(); render(); }""", third[0])
+    expect(t3.locator("[data-result]")).to_be_visible()
+    load(backup)
+    expect(t3.locator("[data-result]")).to_have_count(0)
+    assert stored(host)["code"] == code
+    other = json.loads(backup)
+    for i, x in enumerate(other["state"]["teams"]):
+        x["name"] = "Iný %d" % i
+    other = json.loads(json.dumps(other).replace(third[1], "zzz"))
+    host.evaluate("""id => { const m = findMatch(id); m.done = false; m.cupsA = m.cupsB = null; save(); render(); }""", third[0])
+    expect(t3.locator("[data-result]")).to_be_visible()
+    host.route("**/rest/**", lambda route: route.abort())              # offline at that very moment
+    load(json.dumps(other))
+    host.wait_for_function("!JSON.parse(localStorage.getItem('beerpong-online-v1')).code")
+    host.wait_for_timeout(500)
+    host.unroute("**/rest/**")
+    expect(t3.locator("[data-result]")).to_have_count(0)
+    assert host.evaluate("localStorage.getItem('beerpong-online-closing-v1')") == "{}"
+
+    step("a fresh device can load a backup; limits and formulas")
+    fresh = new("fresh", viewport={"width": 390, "height": 844})
+    fresh.goto(URL)
+    expect(fresh.locator("#btn-setup-import")).to_be_visible()
+    shot(fresh, "fresh-setup")
+    with fresh.expect_file_chooser() as chosen:
+        fresh.click("#btn-setup-import")
+    chosen.value.set_files({"name": "z.json", "mimeType": "application/json", "buffer": backup.encode()})
+    fresh.wait_for_function("state.drawn && state.teams.length === 4")
+    assert fresh.locator("#btn-setup-import").is_hidden()
+    assert fresh.evaluate("[csvCell('=1+1'), csvCell('@x'), csvCell(-3), csvCell('+2'), csvCell('Modrí')]") == ["'=1+1", "'@x", "-3", "+2", "Modrí"]
+    assert fresh.evaluate("resultProblem(allMatches()[0], {cupsA:5000,cupsB:1,scorersA:[0,0],scorersB:[0,0],blowersA:[0,0],blowersB:[0,0]})")
+
+    browser.close()
+
+
+def hosts(pw):
+    browser, phone, new, host, lobby = cast(pw)
+    step("two hosts: an open dialog survives, results recorded at once are merged")
+    rec = lobby(6, mode="single-group", roster="teams", tables=3)
+    host.click("#btn-draw")
+    host.wait_for_function("state.drawn")
+    host.wait_for_timeout(1200)
+    two = new("second host", viewport={"width": 1240, "height": 900})
+    two.goto(f"{URL}#host={rec['code']}.{rec['key']}")
+    expect(two.locator("#online-flag")).to_contain_text(rec["code"])
+    asked = []
+    for h in (host, two):
+        h.on("dialog", lambda d: asked.append(d.message))
+    ids = host.evaluate("matchQueue().slice(0, 3).map(m => m.id)")
+    two.evaluate("id => openModal(id)", ids[0])
+    box = two.locator("#overlay input[type=number]").first
+    box.fill("7")
+    host.evaluate(RECORD, [ids[1], 10, 4])
+    two.wait_for_function("playedMatches().length === 1", timeout=9000)
+    assert two.locator("#overlay.on").count() == 1 and box.input_value() == "7"
+    host.evaluate(RECORD, [ids[0], 10, 1])
+    expect(two.locator("#overlay.on")).to_have_count(0)                # the same match was recorded elsewhere
+    host.route("**/rest/**", lambda route: route.abort())
+    two.evaluate(RECORD, [ids[2], 10, 2])
+    two.wait_for_timeout(900)
+    later = host.evaluate("matchQueue().find(m => m.id !== %r).id" % ids[2])
+    host.evaluate(RECORD, [later, 3, 10])
+    host.unroute("**/rest/**")
+    for h in (host, two):
+        h.wait_for_function("playedMatches().length === 4", timeout=12000)
+    assert host.evaluate("findMatch(%r).cupsB" % ids[2]) == 2 and two.evaluate("findMatch(%r).cupsA" % later) == 3
+    assert not asked, asked
+    browser.close()
+
+
+def large(pw):
+    """The largest tournament the lobby accepts, all in one group."""
+    browser, phone, new, host, lobby = cast(pw)
+    step("64 teams in one group reach the phones, before and after 2016 matches")
+    code = lobby(64, mode="single-group", roster="players", trackScorers=True, trackBlowKing=True)["code"]
+    fan = new("fan", **phone)
+    fan.goto(URL + "?t=" + code)
+    host.click("#btn-draw")
+    fan.wait_for_function("state.drawn", timeout=20000)
+    host.evaluate("""() => { state.groupMatches.forEach(m => Object.assign(m, {cupsA:10,cupsB:5,done:true,table:1,
+        blowsA:0,blowsB:0,scorersA:[5,5],scorersB:[3,2],blowersA:[0,0],blowersB:[0,0]})); save(); render(); }""")
+    fan.wait_for_function("playedMatches().length === 2016", timeout=30000)
+    expect(host.locator("#online-flag")).to_contain_text(code)
+
+    step("what the server refuses is called too big, not a lost connection")
+    host.evaluate("() => { state.teams[0].name = 'x'.repeat(1000001); save(); }")
+    expect(host.locator("#online-flag")).to_contain_text("priveľký", timeout=20000)
+    browser.close()
+
+
 def formats(pw):
     browser, phone, new, host, lobby = cast(pw)
     step("every format, every screen, both languages, a 320px phone, teams without players")
@@ -360,7 +572,7 @@ server = subprocess.Popen(["node", str(HERE / "db" / "server.js"), str(PORT)], s
 try:
     assert "http" in server.stdout.readline()
     with sync_playwright() as pw:
-        for name, part in zip(PARTS, (run, cases, formats)):
+        for name, part in zip(PARTS, (run, cases, formats, fixes, hosts, large)):
             if ONLY in (None, name):
                 part(pw)
 finally:

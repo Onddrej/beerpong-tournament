@@ -8,6 +8,7 @@
    connection. Only the list of teams before the draw belongs to the server. */
 (() => {
   const STORE = "beerpong-online-v1";
+  const CLOSING = "beerpong-online-closing-v1";   // abandoned tournaments the server has not been told about
   const POLL_MS = 4000;
   const MAX_TEAMS = 64;                       // what the database accepts, not a choice to make
   const KNOWN_ERRORS = ["not_found", "bad_key", "closed", "full", "name_taken", "bad_input", "conflict", "rate"];
@@ -57,6 +58,8 @@
   let rec = readStore(STORE);
   let rev = 0, subs = [];
   let paused = false, connected = true;
+  let trouble = "";                           // why retrying will not help: an on.* text
+  let refused = null;                         // the version the server would not take
   let pushing = false, pushTimer = null, lastPushed = null;
   let polling = false, epoch = 0;             // epoch: answers requested before a local change are ignored
 
@@ -83,6 +86,12 @@
     store();
     schedulePush(250);
   }
+  /** Keep hosting after the whole tournament was replaced by its own backup. */
+  function resync(){
+    paused = false;
+    rev = 0;
+    changed();
+  }
   function schedulePush(ms){
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => push(false), ms);
@@ -90,8 +99,9 @@
 
   async function push(force){
     if(!active() || pushing || !rec.dirty) return;
-    pushing = true;
     const code = rec.code, sent = fingerprint();
+    if(sent === refused && !force) return;
+    pushing = true;
     renderFlag();
     let retry = 0;
     try{
@@ -101,6 +111,7 @@
       }));
       if(rec.code !== code) return;
       connected = true;
+      trouble = ""; refused = null;
       epoch++;
       rec.stateRev = r.state_rev;
       lastPushed = sent;
@@ -110,7 +121,9 @@
     }catch(e){
       if(rec.code !== code) return;
       if(e.message === "conflict"){
-        if(confirm(tr("on.conflict"))){
+        if(await merge(code)){ retry = rec.dirty ? 250 : 0; }
+        else if(rec.code !== code) return;
+        else if(confirm(tr("on.conflict"))){
           rec.dirty = false; rec.stateRev = 0; rev = 0;
           store();
           poll();
@@ -119,7 +132,8 @@
         connected = false;
         retry = POLL_MS;
       }else{
-        connected = false;                    // expired or a revoked key: keep the local copy
+        trouble = e.message === "bad_input" ? "on.tooBig" : "on.gone";     // the local copy stays
+        refused = sent;
       }
     }finally{
       pushing = false;
@@ -127,6 +141,49 @@
       if(retry === 1) push(true);
       else if(retry) schedulePush(retry);
     }
+  }
+
+  /**
+   * Another device saved first. When this one has only recorded results since
+   * the version both know, put them on top of the other version: no question
+   * asked, nothing lost. False when it is not that simple.
+   */
+  async function merge(code){
+    const isDone = m => m.done && !m.bye;
+    const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+    const every = s => [].concat(s.groupMatches || [], ...(s.bracket
+      ? [].concat(s.bracket.rounds, s.bracket.losers || [], [[s.bracket.third, s.bracket.grandFinal]]) : [])).filter(Boolean);
+    if(!lastPushed) return false;
+    const [base, name, allow] = JSON.parse(lastPushed), now = JSON.parse(JSON.stringify(state));
+    if(!base.drawn || !now.drawn || name !== rec.name || allow !== rec.allow || !same(base.config, now.config)
+      || !same(base.teams, now.teams) || !base.bracket !== !now.bracket) return false;
+    const before = new Map(every(base).map(m => [m.id, m])), after = new Map(every(now).map(m => [m.id, m]));
+    const result = m => [m.a, m.b, relevant(m)];
+    if([...before.values()].some(m => isDone(m) && !(after.has(m.id) && after.get(m.id).done
+      && same(result(m), result(after.get(m.id)))))) return false;      // a correction, not just a new result
+    const mine = every(now).filter(m => isDone(m) && !(before.has(m.id) && before.get(m.id).done));
+
+    let d;
+    try{ d = await call("bp_host_get", hostArgs({ p_rev: 0, p_state_rev: 0 })); }catch(e){ return false; }
+    if(rec.code !== code || !d.state || !normalizeState(d.state)) return false;
+    if(!same(snapshot(), Object.assign(now, { activeTab: undefined, board: undefined }))) return false;
+    Object.assign(rec, { name: d.name, allow: d.allow });
+    adopt(d);
+    epoch++;
+    rev = 0;
+    const lost = [];
+    mine.forEach(x => {
+      const m = findMatch(x.id);
+      if(m && m.a === x.a && m.b === x.b){
+        if(m.done && same(result(m), result(x))) return;
+        if(!m.done && !resultProblem(m, relevant(x)) && recordResult(m, relevant(x))) return;
+      }
+      lost.push(teamName(x.a) + " " + x.cupsA + ":" + x.cupsB + " " + teamName(x.b));
+    });
+    save();
+    render();
+    if(lost.length) alert(tr("on.mergeLost", { list: lost.join("\n") }));
+    return true;
   }
 
   const toLocalTeam = t => ({
@@ -147,9 +204,13 @@
     return true;
   }
 
+  const resultOf = m => m && [m.a, m.b, !!m.done, m.cupsA, m.cupsB, m.blowsA, m.blowsB,
+    m.scorersA, m.scorersB, m.blowersA, m.blowersB];
+
   function adopt(data){
     const next = normalizeState(data.state);
     if(!next) return;
+    const open = openMatchId, shown = JSON.stringify(resultOf(findMatch(open)));
     next.activeTab = activeTab;
     if(state.board) next.board = state.board;
     if(!next.drawn) next.teams = data.teams.map(toLocalTeam);
@@ -157,7 +218,8 @@
     rec.stateRev = data.state_rev;
     rec.dirty = false;
     lastPushed = null;
-    closeModal();
+    // a dialog being filled in stays, unless its match is no longer the same
+    if(!open || !findMatch(open) || JSON.stringify(resultOf(findMatch(open))) !== shown) closeModal();
     lastPushed = fingerprint();
     store();
     save();
@@ -172,6 +234,7 @@
       const d = await call("bp_host_get", hostArgs({ p_rev: rev, p_state_rev: rec.stateRev }));
       if(asked !== epoch || code !== rec.code) return;
       connected = true;
+      if(trouble === "on.gone"){ trouble = ""; refused = null; }
       if(d.subs){
         let complete = true;
         subs = d.subs;
@@ -187,7 +250,9 @@
       }
       if(rec.dirty && !pushing) schedulePush(0);
     }catch(e){
-      if(code === rec.code) connected = false;
+      if(code !== rec.code) return;
+      if(e.message === "not_found" || e.message === "bad_key") trouble = "on.gone";
+      else connected = false;
     }finally{
       polling = false;
       renderFlag();
@@ -219,11 +284,26 @@
   function detach(){
     paused = false;
     if(!rec.code) return;
-    call("bp_host_lock", hostArgs()).catch(() => {});
+    const closing = readStore(CLOSING);
+    closing[rec.code] = rec.key;
+    writeStore(CLOSING, closing);
+    closeOld();
+    trouble = ""; refused = null;
     rec = { want: true, name: rec.name, allow: rec.allow };
     rev = 0; subs = []; lastPushed = null;
     clearTimeout(pushTimer);
     store();
+  }
+
+  /** Tell the server about tournaments given up here; repeated until it hears. */
+  async function closeOld(){
+    for(const [code, key] of Object.entries(readStore(CLOSING))){
+      try{ await call("bp_host_close", { p_code: code, p_key: key }); }
+      catch(e){ if(e.message === "offline" || e.message === "server" || e.message === "rate") continue; }
+      const left = readStore(CLOSING);
+      delete left[code];
+      writeStore(CLOSING, left);
+    }
   }
 
   /** Run a change of the lobby on the server, then show what it really holds. */
@@ -283,6 +363,8 @@
     if(rec.code === code && rec.key === key) return;
     if((state.teams.length || state.drawn) && !confirm(tr("on.takeOver"))) return;
     try{
+      const closing = readStore(CLOSING);
+      if(closing[code]){ delete closing[code]; writeStore(CLOSING, closing); }
       const d = await call("bp_host_get", { p_code: code, p_key: key, p_rev: 0, p_state_rev: 0 });
       rec = { want: true, name: d.name, allow: d.allow, code, key, stateRev: 0, dirty: false };
       rev = d.rev; subs = d.subs;
@@ -304,8 +386,8 @@
     const el = document.getElementById("online-flag");
     if(!el) return;
     el.hidden = !active();
-    el.classList.toggle("off", !connected);
-    el.textContent = connected ? tr("on.live", { code: rec.code }) : tr("on.waiting");
+    el.classList.toggle("off", !connected || !!trouble);
+    el.textContent = trouble ? tr(trouble) : connected ? tr("on.live", { code: rec.code }) : tr("on.waiting");
   }
 
   function renderSetupCard(){
@@ -415,6 +497,7 @@
     subs.forEach(s => {
       const m = findMatch(s.match);
       if(!m || m.done || !isPlayable(m) || (s.team !== m.a && s.team !== m.b)) return;
+      if(s.a && (s.a !== m.a || s.b !== m.b)) return;          // sent for a match against somebody else
       if(!by.has(m.id)) by.set(m.id, { m, list: [] });
       by.get(m.id).list.push(s);
     });
@@ -526,7 +609,8 @@
     await openHostLink();
     renderHost();
     poll();
-    setInterval(poll, POLL_MS);               // also in the background: it feeds the TV
+    closeOld();
+    setInterval(() => { poll(); closeOld(); }, POLL_MS);               // also in the background: it feeds the TV
     window.addEventListener("online", poll);
     window.addEventListener("hashchange", async () => { await openHostLink(); renderHost(); poll(); });
   }
@@ -535,7 +619,7 @@
     isPlayerPage: () => playerPage,
     startPlayer: () => window.BeerpongPlay.start(),
     renderPlayer: () => window.BeerpongPlay.render(),
-    active, wanted, start, create, detach, draw, changed, addTeam, teamEdited, removeTeam: dropTeam, boardLobby,
+    active, wanted, start, create, detach, resync, draw, changed, addTeam, teamEdited, removeTeam: dropTeam, boardLobby,
     render: renderHost,
     pause(){ paused = true; }, resume(){ paused = false; },
     // shared with play.js

@@ -12,7 +12,9 @@ window.BeerpongPlay = (() => {
   let follow = null;           // team id a spectator follows, or "all"
   let route = "loading";
   let notice = "", fatal = "", staleSince = null, lastOk = null;
-  let form = null;             // what is typed into the open form
+  let form = null;             // what is typed into the open form, kept when leaving it with Back
+  let joining = null;          // token of a sign-up that may have arrived although its answer did not
+  let previous = null;         // {me, follow} to return to if a team link turns out to be invalid
   let polling = false, sending = false;
   let root;
 
@@ -20,7 +22,7 @@ window.BeerpongPlay = (() => {
 
   function remember(){
     const all = O.readStore(STORE);
-    all[code] = { me, follow, at: Date.now() };
+    all[code] = { me, follow, joining, at: Date.now() };
     Object.keys(all).sort((x, y) => all[y].at - all[x].at).slice(10).forEach(k => { delete all[k]; });
     O.writeStore(STORE, all);
   }
@@ -33,7 +35,7 @@ window.BeerpongPlay = (() => {
   /* ---------- data ---------- */
 
   async function poll(){
-    if(polling || !code || fatal) return;
+    if(polling || !code || fatal === "not_found" || fatal === "code") return;
     polling = true;
     const asked = { code, team: me && me.team };
     try{
@@ -41,6 +43,7 @@ window.BeerpongPlay = (() => {
       if(asked.code !== code || asked.team !== (me && me.team)) return;
       staleSince = null;
       lastOk = Date.now();
+      if(fatal){ fatal = ""; route = "loading"; }
       if(d.state) take(d);
     }catch(e){
       if(e.message === "not_found"){ fatal = e.message; route = "fatal"; }
@@ -66,6 +69,16 @@ window.BeerpongPlay = (() => {
     data = d;
     rev = d.rev;
 
+    if(me && !d.mine && previous){
+      ({ me, follow } = previous);
+      previous = null;
+      notice = tr("pl.badTeamLink");
+      remember();
+      rev = 0;
+      if(me){ setTimeout(poll, 0); return; }
+      route = "loading";
+    }
+    if(me && d.mine && previous){ previous = null; remember(); }
     if(me && !d.mine){
       me = null;
       notice = tr(before ? "pl.removed" : "pl.badTeamLink");
@@ -78,10 +91,16 @@ window.BeerpongPlay = (() => {
     if(route === "loading") route = home();
     else if(next.drawn && waiting){ route = home(); if(route === "team") scrollTo(0, 0); }
     else if(!next.drawn && !waiting && route !== "pick") route = home();
-    if(route === "result" && !(findMatch(form.match) && !findMatch(form.match).done)){
+    if(route === "result" && !stillOpen(form)){
       notice = tr("pl.resGone");
       route = "team";
     }
+  }
+
+  /** The match a result form was opened for still waits for a result, with the same teams. */
+  function stillOpen(f){
+    const m = f && f.match && findMatch(f.match);
+    return !!m && !m.done && m.a === f.a && m.b === f.b;
   }
 
   /** Where this visitor belongs right now. */
@@ -244,7 +263,7 @@ window.BeerpongPlay = (() => {
     matches(){
       const now = nowPlaying(), next = upcoming(Infinity), starts = estimateStarts(Date.now());
       const done = playedMatches().reverse();
-      return `<main class="two"><div><h2 class="h">${t(champion() ? "pl.over" : "pl.now")}</h2>
+      return `<main class="two"><div><h2 class="h">${t(champion() && !now.length ? "pl.over" : "pl.now")}</h2>
           ${now.length ? now.map(x => matchRow_(x.match, t("pl.tableAt", { n: x.table }))).join("") : champion() ? "" : `<p class="sub">${t("pl.noneNow")}</p>`}
           ${next.length ? `<h2 class="h">${t("pl.next")}</h2>${next.map(m => matchRow_(m, inMinutes(starts.get(m.id)))).join("")}` : ""}</div>
         <div>${done.length ? `<h2 class="h">${t("pl.played")}</h2>${done.map(m => matchRow_(m)).join("")}` : ""}</div></main>`;
@@ -321,7 +340,7 @@ window.BeerpongPlay = (() => {
     const name = teamName(id), mine = isMine(id);
     const card = (live, lead, title, body) => `<section class="now ${live ? "live" : ""}" role="status"><p>${lead}</p><h1 class="big">${title}</h1>${body}</section>`;
 
-    if(champion()){
+    if(champion() && !nextMatch(id)){      // the third-place match may outlast the final
       const row = finalRanking().find(r => r.id === id);
       const s = row.s;
       const place = /^\d+\.$/.test(row.rankLabel) ? t("pl.place", { n: row.rank }) : esc(row.rankLabel);
@@ -390,12 +409,31 @@ window.BeerpongPlay = (() => {
 
   /** After new data. Open forms are left alone so nothing typed is lost. */
   function refresh(){
-    const open = ["join", "result"].includes(route) || (route === "fatal" && drawnRoute === "fatal");
+    const open = ["join", "result"].includes(route) || fatal === "code" || fatal === "not_found";
     if(open && route === drawnRoute) return;
     render();
   }
 
+  /** Every screen is a step in the browser's history, so Back does not leave the page. */
   function show(next){
+    keepForm();
+    if(next !== route) history.pushState({ route: next }, "");
+    go_(next);
+  }
+
+  function onBack(e){
+    if(!data || fatal) return;
+    keepForm();
+    const to = e.state && e.state.route;
+    const fits = to === "result" ? !!me && stillOpen(form) && !form.sent
+      : to === "join" ? data.open && !!form && form.kind === joinKind()
+      : to === "share" ? !!me
+      : to === "pick" ? !me
+      : state.drawn && TABS_.includes(to) && (to !== "team" || !!focusTeam());
+    go_(fits ? to : home());
+  }
+
+  function go_(next){
     route = next;
     notice = "";
     render();
@@ -404,9 +442,13 @@ window.BeerpongPlay = (() => {
 
   /* ---------- actions ---------- */
 
+  const joinKind = () => "join" + (me ? me.team : "");
+
   function openJoin(){
     const own = me && teamById(me.team);
-    form = { name: own ? own.name : "", players: [0, 1].map(i => own ? teamPlayers(own)[i].name : "") };
+    if(!form || form.kind !== joinKind()){
+      form = { kind: joinKind(), name: own ? own.name : "", players: [0, 1].map(i => own ? teamPlayers(own)[i].name : "") };
+    }
     show("join");
   }
 
@@ -415,7 +457,7 @@ window.BeerpongPlay = (() => {
     if(!m || m.done || !me) return;
     const sent = subFor(id, me.team) || subFor(id, m.a === me.team ? m.b : m.a);
     const r = O.relevant(sent ? sent.result : { cupsA: 0, cupsB: 0, blowsA: 0, blowsB: 0 });
-    form = { match: id, r, oppOpen: true };
+    if(!stillOpen(form) || form.match !== id || form.sent) form = { match: id, a: m.a, b: m.b, r, oppOpen: true };
     show("result");
   }
 
@@ -463,15 +505,25 @@ window.BeerpongPlay = (() => {
   function submitTeam(button){
     const value = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
     const name = value("p-name"), players = [value("p-player-0"), value("p-player-1")];
-    form = { name, players };
+    form = { kind: joinKind(), name, players };
     if(!name || (usesPlayers() && !players.every(Boolean))) return fail(tr("pl.fillAll"));
     send(async () => {
       if(me) await O.call("bp_edit_team", { p_code: code, p_team: me.team, p_token: me.token, p_name: name, p_players: players });
       else{
-        me = await O.call("bp_join", { p_code: code, p_name: name, p_players: players });
-        follow = null;
+        const again = !!joining;
+        joining = joining || [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, "0")).join("");
         remember();
+        try{ me = await O.call("bp_join", { p_code: code, p_name: name, p_players: players, p_token: joining }); }
+        catch(e){
+          if(e.message !== "offline" && e.message !== "server"){ joining = null; remember(); }
+          throw e;
+        }
+        follow = joining = null;
+        remember();
+        // the first attempt may have got through under another name
+        if(again) await O.call("bp_edit_team", { p_code: code, p_team: me.team, p_token: me.token, p_name: name, p_players: players }).catch(() => {});
       }
+      form = null;
       rev = 0;
       route = "loading";
       await settle();
@@ -480,11 +532,13 @@ window.BeerpongPlay = (() => {
 
   function submitResult(button){
     const m = findMatch(form.match);
-    if(!m || m.done) return fail(tr("pl.resGone"));
+    if(!stillOpen(form)) return fail(tr("pl.resGone"));
+    if(!form.r.cupsA && !form.r.cupsB) return fail(tr("pl.resEmpty"));
     const problem = resultProblem(m, form.r);
     if(problem) return fail(problem);
     send(async () => {
-      await O.call("bp_submit", { p_code: code, p_team: me.team, p_token: me.token, p_match: m.id, p_result: form.r });
+      await O.call("bp_submit", { p_code: code, p_team: me.team, p_token: me.token, p_match: m.id, p_result: Object.assign({ a: form.a, b: form.b }, form.r) });
+      form.sent = true;
       rev = 0;
       route = "team";
       await settle();
@@ -503,10 +557,16 @@ window.BeerpongPlay = (() => {
     const saved = O.readStore(STORE)[code] || {};
     me = saved.me || null;
     follow = saved.follow || null;
+    joining = saved.joining || null;
+    previous = form = null;
     data = null; rev = 0; fatal = ""; notice = ""; staleSince = null;
     route = "loading";
     const link = /^#team=([\w-]+)\.([0-9a-f]{32})$/.exec(location.hash || "");
-    if(link){ me = { team: link[1], token: link[2] }; follow = null; remember(); }
+    if(link && !(me && me.team === link[1] && me.token === link[2])){
+      previous = { me, follow };
+      me = { team: link[1], token: link[2] };
+      follow = null;
+    }
     history.replaceState(null, "", O.joinUrl(code));
     render();
     poll();
@@ -532,10 +592,10 @@ window.BeerpongPlay = (() => {
   }
 
   function keepForm(){
-    if(route === "join") form = { name: document.getElementById("p-name").value,
+    if(route === "join" && document.getElementById("p-name")) form = { kind: joinKind(), name: document.getElementById("p-name").value,
       players: [0, 1].map(i => (document.getElementById("p-player-" + i) || {}).value || "") };
     const opp = root.querySelector(".opp");
-    if(opp) form.oppOpen = opp.open;
+    if(opp && form) form.oppOpen = opp.open;
   }
 
   function start(){
@@ -565,6 +625,7 @@ window.BeerpongPlay = (() => {
     setInterval(() => { if(!document.hidden && data) refresh(); }, 30000);      // estimates age without new data
     document.addEventListener("visibilitychange", () => { if(!document.hidden) poll(); });
     window.addEventListener("online", poll);
+    window.addEventListener("popstate", onBack);
   }
 
   return { start, render, estimateStarts };
