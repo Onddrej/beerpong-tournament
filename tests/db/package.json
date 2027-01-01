@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Real Postgres in WebAssembly, so the SQL is tested without Docker or a server.",
+  "scripts": { "test": "node --test db.test.js", "serve": "node server.js" },
+  "dependencies": { "@electric-sql/pglite": "0.3.14" }
+}

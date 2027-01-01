@@ -14,3 +14,6 @@ beerpong-zapasy_*.csv
 beerpong-statistiky_*.csv
 beerpong-rozpis_*.txt
 beerpong-turnaj_*.json
+
+# Testy
+node_modules/
