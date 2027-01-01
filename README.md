@@ -16,7 +16,7 @@ Funguje aj offline a aj na mobile, takže sa dá obsluhovať priamo pri stole.
 
 ## Online hostovanie
 
-Na karte *Nastavenie* zvoľ **Hostovať online** a klikni *Otvoriť lobby*. Netreba účet.
+Na karte *Nastavenie* zvoľ **Hostovať online** a klikni *Otvoriť lobby*. Netreba účet a formát nastavovať nemusíš: vyberieš ho v lobby cez *Formát a nastavenia*, keď budeš vedieť, koľko je tímov.
 
 1. **Lobby.** Ukáže sa QR kód a šesťznakový kód turnaja, dá sa pustiť aj na TV. Hráči ho naskenujú a prihlásia tím (názov a dvaja hráči), alebo turnaj len sledujú, celý či jeden tím. Tímy môžeš pridávať a upravovať aj ty.
 2. **Rozlosovanie** zamkne registráciu. Každý tím potom na mobile vidí, koľký je na rade, proti komu, pri ktorom stole a približne o koľko minút.

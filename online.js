@@ -9,6 +9,7 @@
 (() => {
   const STORE = "beerpong-online-v1";
   const POLL_MS = 4000;
+  const MAX_TEAMS = 64;                       // what the database accepts, not a choice to make
   const KNOWN_ERRORS = ["not_found", "bad_key", "closed", "full", "name_taken", "bad_input", "conflict", "rate"];
   const api = window.BEERPONG_API || {};
 
@@ -52,7 +53,7 @@
 
   /* ---------- host: this browser's record of the hosted tournament ---------- */
 
-  // {want, name, max, allow, code, key, stateRev, dirty}
+  // {want, name, allow, code, key, stateRev, dirty}
   let rec = readStore(STORE);
   let rev = 0, subs = [];
   let paused = false, connected = true;
@@ -73,7 +74,7 @@
     if(!s.drawn) s.teams = [];                // the lobby list lives on the server
     return s;
   }
-  const fingerprint = () => JSON.stringify([snapshot(), rec.name, rec.max, rec.allow]);
+  const fingerprint = () => JSON.stringify([snapshot(), rec.name, rec.allow]);
 
   /** Called after every save. */
   function changed(){
@@ -96,7 +97,7 @@
     try{
       const r = await call("bp_host_push", hostArgs({
         p_state_rev: rec.stateRev, p_force: force, p_state: snapshot(),
-        p_name: rec.name, p_max: rec.max, p_allow: rec.allow, p_open: !state.drawn
+        p_name: rec.name, p_max: MAX_TEAMS, p_allow: rec.allow, p_open: !state.drawn
       }));
       if(rec.code !== code) return;
       connected = true;
@@ -140,6 +141,7 @@
     const focus = document.activeElement;
     if(focus && focus.closest && focus.closest("#team-list")) return false;
     state.teams = next;
+    cfg().estimateTeams = next.length;        // the format is being chosen for these teams
     save();
     render();
     return true;
@@ -175,7 +177,7 @@
         subs = d.subs;
         if(d.state){
           if(rec.dirty) complete = false;     // our own save is on its way, or will report the conflict
-          else{ Object.assign(rec, { name: d.name, max: d.max, allow: d.allow }); adopt(d); }
+          else{ Object.assign(rec, { name: d.name, allow: d.allow }); adopt(d); }
         }
         if(!state.drawn) complete = setTeams(d.teams) && complete;
         // a crash between closing registration and the draw must not leave it closed
@@ -198,14 +200,14 @@
     try{
       const teams = state.teams.map(t => ({ name: t.name, players: teamPlayers(t).map(p => p.name) }));
       const name = (rec.name || "").trim() || tr("on.defaultName");
-      const max = Math.max(teams.length, rec.max || 12);
       const allow = rec.allow !== false;
-      const r = await call("bp_create", { p_name: name, p_max: max, p_allow: allow, p_state: snapshot(), p_teams: teams });
-      rec = { want: true, name, max, allow, code: r.code, key: r.key, stateRev: r.state_rev, dirty: false };
+      const r = await call("bp_create", { p_name: name, p_max: MAX_TEAMS, p_allow: allow, p_state: snapshot(), p_teams: teams });
+      rec = { want: true, name, allow, code: r.code, key: r.key, stateRev: r.state_rev, dirty: false };
       rev = 0; subs = []; connected = true;
       lastPushed = fingerprint();
       store();
       state.teams = r.teams.map(toLocalTeam);
+      if(state.teams.length) cfg().estimateTeams = state.teams.length;
       save();
       render();
       setTab("teams");
@@ -218,7 +220,7 @@
     paused = false;
     if(!rec.code) return;
     call("bp_host_lock", hostArgs()).catch(() => {});
-    rec = { want: true, name: rec.name, max: rec.max, allow: rec.allow };
+    rec = { want: true, name: rec.name, allow: rec.allow };
     rev = 0; subs = []; lastPushed = null;
     clearTimeout(pushTimer);
     store();
@@ -243,13 +245,14 @@
       await call("bp_host_remove", hostArgs({ p_team: id }));
       epoch++;
       rev = 0;
+      cfg().estimateTeams = state.teams.length - 1;
       removeTeam(id);
     }catch(e){ alert(errorText(e)); }
   }
 
   /** Close registration, take the final list, draw. */
   async function draw(){
-    if(!confirm(tr("on.drawConfirm", { n: plural(state.teams.length, "team") }))) return;
+    if(!confirm(tr("on.drawConfirm", { n: plural(state.teams.length, "team"), mode: modeName() }))) return;
     const btn = document.getElementById("btn-draw");
     btn.disabled = true;
     try{
@@ -281,7 +284,7 @@
     if((state.teams.length || state.drawn) && !confirm(tr("on.takeOver"))) return;
     try{
       const d = await call("bp_host_get", { p_code: code, p_key: key, p_rev: 0, p_state_rev: 0 });
-      rec = { want: true, name: d.name, max: d.max, allow: d.allow, code, key, stateRev: 0, dirty: false };
+      rec = { want: true, name: d.name, allow: d.allow, code, key, stateRev: 0, dirty: false };
       rev = d.rev; subs = d.subs;
       activeTab = d.state.drawn && !d.state.bracket ? "groups" : d.state.bracket ? "bracket" : "teams";
       adopt(d);
@@ -331,14 +334,16 @@
         <div class="opt-grid">
           <div class="opt"><label for="on-name">${tr("on.name")}</label>
             <input class="on-text" id="on-name" maxlength="40" placeholder="${esc(tr("on.defaultName"))}" value="${esc(rec.name || "")}"></div>
-          <div class="opt"><label>${tr("on.max")}</label>
-            <div class="seg">${[8, 12, 16, 24, 32, 64].map(n =>
-              `<button data-max="${n}" aria-pressed="${n === (rec.max || 12)}">${n}</button>`).join("")}</div></div>
+          <div class="opt"><label>${tr("on.signup")}</label>
+            <div class="seg">${["players", "teams"].map(v =>
+              `<button data-signup="${v}" aria-pressed="${usesPlayers() === (v === "players")}">${tr(v === "players" ? "opt.rosterPlayers" : "opt.rosterTeams")}</button>`).join("")}</div>
+            <p class="opt-hint">${tr("on.signupHint")}</p></div>
           <div class="opt"><label>${tr("on.allow")}</label>
             <div class="seg">${[true, false].map(v =>
               `<button data-allow="${v}" aria-pressed="${v === (rec.allow !== false)}">${tr(v ? "csv.yes" : "csv.no")}</button>`).join("")}</div>
             <p class="opt-hint">${tr("on.allowHint")}</p></div>
-        </div>` : ""}`;
+        </div>
+        <p class="note">${tr("on.formatLater")}</p>` : ""}`;
     if(locked) return;
     box.querySelectorAll("[data-where]").forEach(b => {
       b.onclick = () => {
@@ -351,9 +356,9 @@
     });
     const name = document.getElementById("on-name");
     if(name) name.oninput = () => { rec.name = name.value; store(); };
-    box.querySelectorAll("[data-max],[data-allow]").forEach(b => {
+    box.querySelectorAll("[data-signup],[data-allow]").forEach(b => {
       b.onclick = () => {
-        if(b.dataset.max) rec.max = Number(b.dataset.max);
+        if(b.dataset.signup){ cfg().roster = b.dataset.signup; save(); }
         else rec.allow = b.dataset.allow === "true";
         store();
         renderSetupCard();
@@ -391,7 +396,7 @@
               <button class="cta small" data-on="link">${tr("on.copyLink")}</button>
             </div>
             ${adminMarkup()}
-            <p class="h" role="status">${tr("on.count", { n: state.teams.length, max: rec.max })}</p>
+            <p class="h" role="status">${tr("on.count", { n: state.teams.length })}</p>
           </div>
         </div>`;
       box.querySelector("[data-on=tv]").onclick = () => { openBoard(); renderBoardTab(); };
@@ -511,7 +516,7 @@
     return `<main class="ol tv">${qrSvg(joinUrl(r.code))}<div>
       <h1 class="big">${tr("on.tvTitle")}</h1>
       <p>${esc(r.name)}, ${tr("on.tvCode")}</p><span class="code">${esc(r.code)}</span>
-      <p>${tr("on.count", { n: state.teams.length, max: Number(r.max) })}</p>
+      <p>${tr("on.count", { n: state.teams.length })}</p>
       <ul>${state.teams.slice(-16).map(t => `<li>${esc(t.name)}</li>`).join("")}</ul></div></main>`;
   }
 

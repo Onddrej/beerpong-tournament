@@ -193,9 +193,9 @@ window.BeerpongPlay = (() => {
       const info = modeInfo();
       return `<main class="narrow"><h1 class="big">${t(canJoin ? "pl.q" : "app.title")}</h1>
         <p class="sub">${t(canJoin ? "pl.openUntil" : data.open ? "pl.fullNote" : "pl.closed")}</p>
-        <div class="facts"><div><b>${state.teams.length}${data.open ? "/" + Number(data.max) : ""}</b><span>${t("pl.teams")}</span></div>
+        ${data.open ? `<p class="h">${t("on.count", { n: state.teams.length })}</p>` : `<div class="facts"><div><b>${state.teams.length}</b><span>${t("pl.teams")}</span></div>
           <div><b>${tableCount()}</b><span>${esc(pluralWord(tableCount(), "table"))}</span></div>
-          <div><b>${info.groups && info.bracket ? groupLetters().length : info.swiss ? swissRoundCount() || cfg().swissRounds : 1}</b><span>${esc(modeName())}</span></div></div>
+          <div><b>${info.groups && info.bracket ? groupLetters().length : info.swiss ? swissRoundCount() || cfg().swissRounds : 1}</b><span>${esc(modeName())}</span></div></div>`}
         ${canJoin ? go("join", t("pl.join"), "solid", t(usesPlayers() ? "pl.joinHint" : "pl.joinHintTeam")) : ""}
         ${go("pick", t("pl.watch"), canJoin ? "" : "solid", t("pl.watchHint"))}</main>`;
     },
@@ -218,7 +218,7 @@ window.BeerpongPlay = (() => {
         <div class="acts">${me
           ? (data.open ? go("join", t("pl.editTeam"), "small") : "") + go("share", t("pl.share"), "small")
           : data.open && state.teams.length < data.max ? go("join", t("pl.join"), "small") : ""}</div></div>
-      <div><h2 class="h">${t("pl.list", { n: state.teams.length, max: data.max })}</h2>${teamList(state.teams, focusTeam())}</div></main>`,
+      <div><h2 class="h">${t("pl.list", { n: state.teams.length })}</h2>${teamList(state.teams, focusTeam())}</div></main>`,
 
     share: () => `<main class="narrow"><h1 class="big">${t("pl.share")}</h1><p class="sub">${t("pl.shareBody")}</p>
       ${qrSvg(O.joinUrl(code) + "#team=" + me.team + "." + me.token)}${go("home", t("pl.done"), "solid")}</main>`,

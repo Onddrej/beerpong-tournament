@@ -64,6 +64,7 @@ def run(pw):
     host.goto(URL)
     host.click("[data-where=online]")
     host.fill("#on-name", "Silvester")
+    assert not host.locator("#mode-grid").is_visible()
     shot(host, "host-setup")
     host.evaluate("() => { cfg().trackScorers = cfg().trackBlowKing = true; save(); render(); }")
     host.click("#btn-setup-next")
@@ -125,6 +126,11 @@ def run(pw):
     fan.click("[data-follow=all]")
 
     step("draw")
+    # the format is picked only now, for the teams that came
+    host.click("#btn-format")
+    assert host.evaluate("cfg().estimateTeams") == 4
+    host.click("#btn-setup-next")
+    expect(host.locator(".on-lobby")).to_be_visible()
     host.click("#btn-draw")
     for p in (a, b, mate):
         expect(p.locator(".now")).to_be_visible()

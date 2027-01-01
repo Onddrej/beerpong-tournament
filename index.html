@@ -1351,11 +1351,12 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
     <div class="hero">
       <p class="eyebrow" data-i18n="setup.eyebrow">Nový turnaj</p>
       <h2 class="hero-title" data-i18n="setup.title">Nastav si turnaj</h2>
-      <p class="hero-lead" data-i18n="setup.lead">Vyber formát, počet stolov a odhadni si, dokedy to potrvá.</p>
+      <p class="hero-lead" id="setup-lead" data-i18n="setup.lead">Vyber formát, počet stolov a odhadni si, dokedy to potrvá.</p>
     </div>
 
     <div id="online-setup"></div>
 
+    <div id="setup-format" style="scroll-margin-top:60px">
     <h3 class="setup-h" data-i18n="setup.formatHead">Formát turnaja</h3>
     <div class="mode-grid" id="mode-grid"></div>
 
@@ -1367,6 +1368,7 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
 
     <h3 class="setup-h" data-i18n="setup.timeHead">Ako dlho to potrvá</h3>
     <div class="estimator" id="estimator"></div>
+    </div>
 
     <div class="toolbar" style="margin-top:30px">
       <button class="btn solid" id="btn-setup-next">Pokračovať na tímy</button>
@@ -1394,6 +1396,7 @@ body.board-mode{background:var(--ink);color:var(--paper);overflow:hidden}
     <p class="note" id="teams-hint"></p>
 
     <div class="toolbar" style="margin-top:26px">
+      <button class="btn" id="btn-format" data-i18n="on.format" hidden></button>
       <button class="btn" id="btn-draw"></button>
     </div>
 
@@ -3548,8 +3551,12 @@ function rememberTab(){
 function setupLocked(){ return !!state.drawn; }
 
 function renderSetup(){
-  document.getElementById("btn-setup-next").textContent =
-    tr(Online && Online.wanted() ? "on.openLobby" : "setup.next");
+  const opening = !!Online && Online.wanted() && !Online.active();
+  // A lobby needs no format: it is chosen once it is clear how many teams came.
+  document.getElementById("setup-format").hidden = opening;
+  document.getElementById("setup-lead").textContent = tr(opening ? "on.lead" : "setup.lead");
+  document.getElementById("btn-setup-next").textContent = tr(
+    opening ? "on.openLobby" : Online && Online.active() && !state.drawn ? "on.backToLobby" : "setup.next");
   renderModeCards();
   renderOptions();
   renderEstimator();
@@ -3979,6 +3986,7 @@ function renderTeamStatus(){
 
   drawBtn.disabled = n < minTeams || missing.length > 0;
   drawBtn.textContent = state.drawn ? tr("teams.redraw") : tr("teams.draw");
+  document.getElementById("btn-format").hidden = !(Online && Online.active() && !state.drawn);
 
   if(n < minTeams){
     hint.textContent = tr("teams.needMore", {mode: modeName(), n: plural(minTeams, "team"), have: n});
@@ -5999,6 +6007,10 @@ document.querySelectorAll("nav.tabs button").forEach(btn => {
   btn.onclick = () => { if(!btn.disabled) setTab(btn.dataset.tab); };
 });
 
+document.getElementById("btn-format").onclick = () => {
+  setTab("setup");
+  document.getElementById("setup-format").scrollIntoView();
+};
 document.getElementById("btn-setup-next").onclick = () => {
   if(Online && Online.wanted() && !Online.active()) Online.create();
   else setTab("teams");
